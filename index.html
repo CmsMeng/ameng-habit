@@ -1996,6 +1996,84 @@ input:focus {
   100% { transform: translateY(-60px) scale(0.3); opacity: 0; }
 }
 
+/* ===== 四种成长风格（火/土/风/水） ===== */
+.kid-style-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.kid-style-card {
+  border: 2px solid rgba(200,180,160,0.35);
+  background: rgba(255,255,255,0.8);
+  border-radius: 14px;
+  padding: 10px 8px;
+  text-align: center;
+  cursor: pointer;
+  transition: all .18s ease;
+}
+
+.kid-style-card.selected {
+  border-color: var(--color-primary);
+  background: rgba(124,197,118,0.14);
+  box-shadow: 0 3px 10px rgba(80,140,80,0.15);
+}
+
+.kid-style-icon { font-size: 22px; line-height: 1.2; }
+
+.kid-style-name {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-top: 2px;
+}
+
+.kid-style-tag {
+  font-size: 10px;
+  color: var(--text-muted);
+  line-height: 1.45;
+  margin-top: 3px;
+}
+
+/* ===== 家长鼓励卡 ===== */
+.encourage-card { text-align: left; }
+
+.encourage-head {
+  font-size: 12px;
+  font-weight: 700;
+  color: #5B8C4E;
+  background: rgba(124,197,118,0.16);
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 10px;
+  margin-bottom: 10px;
+}
+
+.encourage-text {
+  font-size: 15px;
+  line-height: 1.75;
+  color: var(--text-primary);
+  background: linear-gradient(180deg, rgba(255,250,240,0.9), rgba(255,255,255,0.9));
+  border-left: 3px solid #7CC576;
+  border-radius: 8px;
+  padding: 12px 12px 12px 14px;
+}
+
+.encourage-hint {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin: 10px 0 0;
+  line-height: 1.6;
+}
+
+.encourage-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.encourage-actions .btn { flex: 1; }
+
 </style>
 </head>
 <body class="tree-girl">
@@ -2237,6 +2315,7 @@ input:focus {
         <button class="menu-item" data-panel="exercise">🏃 运动设置</button>
         <button class="menu-item" data-panel="random">🎲 随机任务设置</button>
         <button class="menu-item" data-panel="talent">🎵 特长任务设置</button>
+        <button class="menu-item" data-panel="style">🌿 成长风格与鼓励</button>
         <button class="menu-item" data-panel="tree">🌳 成长树设置</button>
         <button class="menu-item" data-panel="awards">🎁 奖项设置</button>
         <button class="menu-item hidden" data-panel="postmax" id="menu-postmax">🌳 满级奖项设置</button>
@@ -2439,7 +2518,12 @@ const Storage = {
         longestStreak: 0,
         lastActiveDate: '',
         lastCheckinDate: '',      // 最近一次"有效打卡"（当天完成 ≥3 项）的日期
+        _encourageDate: '',
+        _encourageCount: 0,
       },
+      // 四种成长风格：火/土/风/水
+      childStyle: 'air',
+      encourageOn: true,
       badges: [],
       unlockedAwards: [],
       parentLockUntil: 0,        // 密码错误锁定时间戳
@@ -3092,6 +3176,7 @@ function initSetupWizard() {
     parentPassword: s.parentPassword || '',
     treeType: s.treeType || 'girl',
     treeName: s.treeName || '成长树',
+    childStyle: s.childStyle || 'air',
     treeTotalDrops: s.treeTotalDrops || 100,
     stageMode: s.stageMode || 'auto',
     subjects: s.subjects && s.subjects.length ? [...s.subjects] : ['语文', '数学', '英语'],
@@ -3182,12 +3267,31 @@ function renderStep2_TreeStyle(body) {
     '</div>' +
     '<div class="form-group" style="margin-top:16px"><label class="input-label">给成长树取个名字</label>' +
     '<input type="text" id="tree-name-inp" placeholder="如：小美的成长树" value="' + escHTML(setupData.treeName) + '" maxlength="20"></div>' +
-    '<p class="input-hint" id="tree-name-hint" style="margin-top:4px">孩子每天都能看到这个名字哦</p>';
+    '<p class="input-hint" id="tree-name-hint" style="margin-top:4px">孩子每天都能看到这个名字哦</p>' +
+    '<label class="input-label" style="margin-top:18px;display:block">孩子更像哪一棵小树？</label>' +
+    '<p class="input-hint" style="margin:-4px 0 8px">这是按孩子的做事方式分的四类，不是星座。选不准就按平时的样子挑，家长面板随时能改</p>' +
+    '<div class="kid-style-grid">' +
+      STYLE_KEYS.map(k => {
+        const p = STYLE_PROFILES[k];
+        return '<div class="kid-style-card' + (setupData.childStyle === k ? ' selected' : '') + '" data-style="' + k + '">' +
+          '<div class="kid-style-icon">' + p.icon + '</div>' +
+          '<div class="kid-style-name">' + p.name + '</div>' +
+          '<div class="kid-style-tag">' + p.tagline + '</div></div>';
+      }).join('') +
+    '</div>';
 
   // 绑定点击
   body.querySelector('#style-girl').onclick = () => { setupData.treeType = 'girl'; renderStep2_TreeStyle(body); };
   body.querySelector('#style-boy').onclick = () => { setupData.treeType = 'boy'; renderStep2_TreeStyle(body); };
   body.querySelector('#style-island').onclick = () => { setupData.treeType = 'island'; renderStep2_TreeStyle(body); };
+  body.querySelectorAll('.kid-style-card').forEach(card => {
+    card.onclick = () => {
+      setupData.childStyle = card.dataset.style;
+      const nameInp = body.querySelector('#tree-name-inp');
+      if (nameInp) setupData.treeName = nameInp.value.trim() || setupData.treeName;
+      renderStep2_TreeStyle(body);
+    };
+  });
 }
 
 // ----- 第 3 步：任务强度 -----
@@ -3527,6 +3631,7 @@ function completeSetup() {
     stageThresholds: thresholds,
     subjects: d.subjects,
     customSubjects: d.customSubjects,
+    childStyle: d.childStyle || 'air',
     exerciseSettings: d.exerciseSettings,
     awards: d.awards,
     waterDrops: 0,
@@ -3596,8 +3701,200 @@ function pickRandomExercise(data) {
   return { name, count: settings[name].count, unit: settings[name].unit || '个' };
 }
 
-/** 从随机任务池抽取（四类混合，权重均等；2天内不重复具体任务） */
+// ============================================
+// 四种成长风格（基于儿童气质研究的分类，不是星座）
+// 火=高活动量/高强度；土=高规律性/高坚持；风=高好奇/易分散；水=高敏感/慢热
+// ============================================
+const STYLE_PROFILES = {
+  fire: {
+    key: 'fire', icon: '🔥', name: '火·行动派', short: '火',
+    tagline: '精力足、动作快、要马上看到结果',
+    traits: ['坐不住，喜欢先动起来', '好胜，怕输', '热情来得快', '长时间静坐最难受'],
+    doTips: ['先动后静：先跳 2 分钟再写作业', '把任务切成 5 分钟一段', '给即时反馈，别攒到最后'],
+    avoid: ['“你怎么就是坐不住”', '“你看人家多安静”'],
+    tasks: [
+      '原地开合跳 30 秒（自己数数）', '跳绳 100 个，分两组完成', '帮家里搬 3 样东西',
+      '1 分钟计时整理玩具', '大声朗读一段课文', '和家人比一次系鞋带，谁快谁赢',
+      '单脚站立 30 秒挑战', '把垃圾袋一次性提到门口',
+    ],
+    praises: {
+      done: [
+        '你刚才一口气做完了，中间一次都没停。这种“不歇气”的劲儿，比做多少个更值钱。',
+        '你选了先做最难的那一项，而不是先挑简单的。这个顺序是你自己定的，我服。',
+        '计时器响之前你就收尾了。你把时间管住了，不是时间管你。',
+      ],
+      persist: [
+        '第三遍你还是重来了，没有摔东西。这股不服输，用对地方很厉害。',
+        '你说“我再试一次”，然后就真的试了。这句话比“我很棒”有力多了。',
+        '今天你只做了一半就想跑，但你还是回来做完了。回来这一步最难。',
+      ],
+      setback: [
+        '今天没做完，不是你不行，是这个任务对现在的你有点长。明天切成两段，你来选先做哪段。',
+        '输了会不高兴，说明你在乎。在乎是好事，我们下次把“在乎”用在练习上。',
+      ],
+      streak: [
+        '连续几天了。你不是靠心情好才做的，是靠到点就开始。',
+        '这周你有两天状态一般，但还是完成了。稳定比爆发更难。',
+      ],
+    },
+  },
+  earth: {
+    key: 'earth', icon: '🌰', name: '土·秩序派', short: '土',
+    tagline: '稳、有秩序、喜欢按流程来',
+    traits: ['喜欢固定流程和确定性', '做事能坚持', '变化会让你不舒服', '在意“有没有做完”'],
+    doTips: ['固定时间、固定地点做同一件事', '用清单打钩，让他自己勾', '变化提前说一声，别突然改'],
+    avoid: ['“你怎么这么死板”', '“快点，别磨蹭”'],
+    tasks: [
+      '按明天的课表整理书包', '把明天要穿的衣服摆好', '擦干净餐桌',
+      '给绿植浇水', '把门口的鞋摆正', '清点文具，看看还缺什么',
+      '把书桌抽屉归位', '记录今天花了多少钱',
+    ],
+    praises: {
+      done: [
+        '你把书包按课表放好了。明早不用翻找，这一步至少省了你五分钟。',
+        '你把铅笔削好、橡皮放回格子。你把“找东西”这件事提前解决了。',
+        '今天你按顺序一项项做完，没有跳。顺序让你省力。',
+      ],
+      persist: [
+        '这件事你做了十几天，一天没落。习惯就是这样长出来的。',
+        '你今天不想做，但还是按流程走完了。流程替你做了一半的决定。',
+        '你发现自己漏了一项，回头补上了。能自己检查，是很厉害的能力。',
+      ],
+      setback: [
+        '今天断了没关系。明天从最小的一步开始——把书拿出来放桌上，就算开始。',
+        '计划变了你会不舒服，这很正常。我们留一格“机动时间”给意外。',
+      ],
+      streak: [
+        '连续几天了，你的节奏已经稳了。稳的人走得远。',
+        '你不需要每天都很有劲，你只需要每天回到位置上。',
+      ],
+    },
+  },
+  air: {
+    key: 'air', icon: '🍃', name: '风·好奇派', short: '风',
+    tagline: '点子多、爱问为什么、容易被新东西带走',
+    traits: ['好奇心强，问题多', '三分钟热度', '喜欢新鲜和变化', '不喜欢重复'],
+    doTips: ['同一件事换着花样做', '让他自己选顺序和方式', '把“坚持”拆成“回来”'],
+    avoid: ['“你怎么又半途而废”', '“别问那么多，快写”'],
+    tasks: [
+      '问一个“为什么”，和家人一起查答案', '给家人讲一件今天学到的事', '换一条路回家',
+      '读 5 页没看过的书', '用积木搭一个没见过的东西', '编一个三句话的小故事',
+      '把一件旧玩具想出 3 种新玩法', '教家人一个你会的小技能',
+    ],
+    praises: {
+      done: [
+        '你今天问的那个“为什么”，我都没想过。我们一起查到答案，这个过程比答案有意思。',
+        '你换了个新方法做这道题，虽然慢一点，但路是你自己找的。',
+        '你给这件事编了个故事，一下就记住了。会想办法的人不用死记。',
+      ],
+      persist: [
+        '你中间跑去做别的了，后来又回来了。能回来，就是一种坚持。',
+        '你今天只做了十分钟，但那是你自己坐下来的十分钟。',
+        '你把任务改简单了一点，然后完成了。会调整难度也是本事。',
+      ],
+      setback: [
+        '三分钟热度不是缺点，是发动机。我们只要给它装个方向盘：明天你想先做哪个？',
+        '今天没做完——是这个任务不够有意思，还是太难？你来选，我们一起改。',
+      ],
+      streak: [
+        '连续几天了。你换了不同做法，但每天都在。变化里也有稳定。',
+        '你把无聊的事玩出了花样，这是你的天赋。',
+      ],
+    },
+  },
+  water: {
+    key: 'water', icon: '💧', name: '水·感受派', short: '水',
+    tagline: '心思细、慢热、情绪来得深',
+    traits: ['很在意别人怎么看自己', '慢热，需要预热', '情绪影响状态', '共情能力强'],
+    doTips: ['先接情绪，再谈事情', '一对一，别当着人比较', '给足预告和缓冲时间'],
+    avoid: ['“这有什么好哭的”', '“你看弟弟都比你强”'],
+    tasks: [
+      '说出今天一件开心和一件不开心的事', '抱家人 10 秒', '画一幅今天的心情',
+      '睡前和家人聊 3 分钟', '给朋友写一句想说的话', '照顾一次宠物或植物',
+      '给家人倒一杯水', '说一句“谢谢你”，并说出为什么',
+    ],
+    praises: {
+      done: [
+        '你今天有点不想做，但还是跟我说了，然后做完了。谢谢你告诉我你的感觉。',
+        '你帮家人把水杯放好了。你注意到别人需要什么，这个能力很珍贵。',
+        '你那幅画，我看到你把难过画成了蓝色。能说出来，就不会压在心里。',
+      ],
+      persist: [
+        '你慢一点没关系，你还是走到了。我就在旁边。',
+        '你今天只做了一点点，但你没有躲开它。',
+        '你说“我怕做不好”，然后还是试了。带着害怕去做，比不怕更难。',
+      ],
+      setback: [
+        '今天没做成，你有点难过。我们先抱一下，等舒服一点再说下一步，好不好？',
+        '被说一句你就很在意，说明你心很细。我们练一句：“我听到了，我下次注意。”',
+      ],
+      streak: [
+        '连续几天了。你不是被催着做的，是你自己记住了。',
+        '这几天你情绪有高有低，但每天都来打了卡。这就是靠得住。',
+      ],
+    },
+  },
+};
+
+const STYLE_KEYS = ['fire', 'earth', 'air', 'water'];
+
+function getStyleProfile(data) {
+  return STYLE_PROFILES[(data && data.childStyle) || 'air'] || STYLE_PROFILES.air;
+}
+
+/** 完成一项任务后，按风格弹一张家长鼓励卡（每天最多 3 次） */
+function maybeShowEncourage(kind, force) {
+  const data = Storage.getAll();
+  if (!force && data.encourageOn === false) return;
+  const today = new Date().toISOString().slice(0, 10);
+  if (data.stats._encourageDate !== today) {
+    data.stats._encourageDate = today;
+    data.stats._encourageCount = 0;
+  }
+  let c = data.stats._encourageCount || 0;
+  if (!force && c >= 3) return;
+  if (!DOM.modalOverlay.classList.contains('hidden')) return;
+
+  const prof = getStyleProfile(data);
+  const key = kind === 'streak' ? 'streak'
+    : (c === 1 ? 'persist' : (c === 2 ? 'setback' : 'done'));
+  const list = prof.praises[key] || prof.praises.done;
+  const text = list[Math.floor(Math.random() * list.length)];
+
+  c++;
+  data.stats._encourageCount = c;
+  Storage._save();
+
+  showModal(
+    '<div class="encourage-card">' +
+      '<div class="encourage-head">' + prof.icon + ' ' + prof.name + ' · 家长鼓励卡</div>' +
+      '<div class="encourage-text">“' + escHTML(text) + '”</div>' +
+      '<p class="encourage-hint">读给孩子听，或者让他自己念一遍。念完先别补一句道理。</p>' +
+      '<div class="encourage-actions">' +
+        '<button class="btn btn-sm btn-outline" id="enc-again">换一句</button>' +
+        '<button class="btn btn-sm btn-primary" id="enc-ok">收到啦</button>' +
+      '</div>' +
+    '</div>'
+  );
+  const okBtn = $('#enc-ok'); const againBtn = $('#enc-again');
+  if (okBtn) okBtn.onclick = () => hideModal();
+  if (againBtn) againBtn.onclick = () => { hideModal(); setTimeout(() => maybeShowEncourage(kind, true), 150); };
+}
+
 function pickRandomQuest(data) {
+  // 四种成长风格：约一半概率抽到风格专属任务
+  const prof = STYLE_PROFILES[data.childStyle];
+  if (prof && Math.random() < 0.45) {
+    const rc0 = data.stats._recentQuests || [];
+    let pool = prof.tasks.filter(t => !rc0.includes(t));
+    if (pool.length === 0) pool = prof.tasks;
+    const text = pool[Math.floor(Math.random() * pool.length)];
+    rc0.unshift(text);
+    if (rc0.length > 2) rc0.pop();
+    data.stats._recentQuests = rc0;
+    return { cat: prof.name, text };
+  }
+
   const cats = data.randomTaskCategories || ['家务', '探索', '创造', '社交'];
   const avail = cats.filter(c => getQuestPool(data, c).length > 0);
   if (avail.length === 0) {
@@ -5287,7 +5584,7 @@ addWaterDrop = function (n) {
   const result = _origAddWaterDrop(n);
   if (result !== false) {
     const data = Storage.getAll();
-    checkDailyStreak(data);   // 当天满 3 项即时结算连续打卡
+    const justChecked = checkDailyStreak(data);   // 当天满 3 项即时结算连续打卡
     if (!data.postMaxMode) {
       checkAwards(data);
     } else {
@@ -5299,6 +5596,10 @@ addWaterDrop = function (n) {
     updateTaskButtons(data);
     // 更新打卡天数
     DOM.dayCount.textContent = getCheckinDay();
+    // 家长鼓励卡（延迟一点，让水滴动画先走完）
+    setTimeout(() => {
+      if (AppState.current === 'child') maybeShowEncourage(justChecked ? 'streak' : 'task');
+    }, 900);
   }
   return result;
 };
@@ -5516,6 +5817,7 @@ function openParentDetail(panel) {
     case 'subjects': renderParentSubjects(detail, data); break;
     case 'exercise': renderParentExercise(detail, data); break;
     case 'random':   renderParentRandom(detail, data); break;
+    case 'style':    renderParentStyle(detail, data); break;
     case 'talent':   renderParentTalent(detail, data); break;
     case 'tree':     renderParentTree(detail, data); break;
     case 'awards':   renderParentAwards(detail, data); break;
@@ -5546,6 +5848,48 @@ function renderParentPassword(detail, data) {
     showToast('✅ 密码已更新', 'success');
     detail.classList.add('hidden');
   };
+}
+
+function renderParentStyle(detail, data) {
+  const cur = getStyleProfile(data);
+  let html = '<h3>🌿 成长风格与鼓励</h3>' +
+    '<p style="color:var(--text-muted);font-size:13px;margin-bottom:10px">按孩子平时的样子选，不按生日。切换后随机任务会混入该风格的任务，完成任务时弹出对应风格的家长鼓励卡。</p>' +
+    '<div class="kid-style-grid">';
+  STYLE_KEYS.forEach(k => {
+    const p = STYLE_PROFILES[k];
+    html += '<div class="kid-style-card' + ((data.childStyle || 'air') === k ? ' selected' : '') + '" data-style="' + k + '">' +
+      '<div class="kid-style-icon">' + p.icon + '</div><div class="kid-style-name">' + p.name + '</div>' +
+      '<div class="kid-style-tag">' + p.tagline + '</div></div>';
+  });
+  html += '</div>' +
+    '<div style="margin-top:14px;font-size:13px;line-height:1.9">' +
+      '<div><b>这类孩子通常：</b>' + cur.traits.join('；') + '</div>' +
+      '<div style="margin-top:6px"><b>更省力的做法：</b>' + cur.doTips.join('；') + '</div>' +
+      '<div style="margin-top:6px;color:#C0392B"><b>尽量别说：</b>' + cur.avoid.join('、') + '</div>' +
+    '</div>' +
+    '<div style="margin-top:14px;padding:10px 12px;background:rgba(124,197,118,.12);border-radius:10px;font-size:13px;line-height:1.8">' +
+      '<b>鼓励卡示例</b><br>“' + escHTML(cur.praises.done[0]) + '”<br>“' + escHTML(cur.praises.setback[0]) + '”' +
+    '</div>' +
+    '<label class="menu-item" style="margin-top:14px;display:flex;align-items:center;gap:8px">' +
+      '<input type="checkbox" id="pp-encourage-on" ' + (data.encourageOn !== false ? 'checked' : '') + '> 完成任务时弹出家长鼓励卡（每天最多 3 次）' +
+    '</label>' +
+    '<button class="btn btn-outline btn-full" style="margin-top:10px" id="btn-pp-style-test">👀 预览一张鼓励卡</button>' +
+    '<button class="btn btn-outline btn-full" style="margin-top:4px" id="btn-pp-style-back">← 返回菜单</button>';
+  detail.innerHTML = html;
+
+  detail.querySelectorAll('.kid-style-card').forEach(card => {
+    card.onclick = () => {
+      Storage.update({ childStyle: card.dataset.style });
+      renderParentStyle(detail, Storage.getAll());
+      showToast('已切换为 ' + STYLE_PROFILES[card.dataset.style].name, 'success');
+    };
+  });
+  detail.querySelector('#pp-encourage-on').onchange = (e) => {
+    Storage.update({ encourageOn: e.target.checked });
+    showToast(e.target.checked ? '鼓励卡已开启' : '鼓励卡已关闭');
+  };
+  detail.querySelector('#btn-pp-style-test').onclick = () => maybeShowEncourage('task', true);
+  detail.querySelector('#btn-pp-style-back').onclick = () => detail.classList.add('hidden');
 }
 
 function renderParentSubjects(detail, data) {
