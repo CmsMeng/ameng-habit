@@ -670,6 +670,7 @@ input:focus {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
   padding: var(--space-sm) 0;
   margin-bottom: var(--space-sm);
   gap: 6px;
@@ -692,6 +693,27 @@ input:focus {
 .header-streak strong {
   color: var(--color-primary);
   font-size: 14px;
+}
+
+/* 今日打卡进度（当天完成 3 项才算一次打卡） */
+.checkin-hint {
+  display: inline-flex;
+  align-items: center;
+  font-size: 10px;
+  font-weight: 700;
+  color: #6B8E5A;
+  background: rgba(255,255,255,0.85);
+  padding: 3px 8px;
+  border-radius: 10px;
+  margin-left: 6px;
+  white-space: nowrap;
+  border: 1px solid rgba(120,170,110,0.25);
+}
+
+.checkin-hint.done {
+  color: #fff;
+  background: linear-gradient(135deg, #7CC576 0%, #4CAF50 100%);
+  border-color: transparent;
 }
 
 /* 成长树区域 */
@@ -2200,6 +2222,7 @@ input:focus {
         <div class="dash-card">
           <div class="dash-stat"><span class="dash-num" id="dash-streak">0</span><span class="dash-unit">天</span></div>
           <div class="dash-label">连续打卡</div>
+          <div class="dash-sub" style="font-size:10px;color:#9B8B7A;margin-top:2px">当天完成 3 项算 1 天</div>
         </div>
         <div class="dash-card">
           <div class="dash-stat"><span class="dash-num" id="dash-badges">0</span><span class="dash-unit">枚</span></div>
@@ -2415,6 +2438,7 @@ const Storage = {
         streakDays: 0,
         longestStreak: 0,
         lastActiveDate: '',
+        lastCheckinDate: '',      // 最近一次"有效打卡"（当天完成 ≥3 项）的日期
       },
       badges: [],
       unlockedAwards: [],
@@ -4172,13 +4196,62 @@ function resetDailyTasks(data) {
     luckyDay: Math.random() < 0.02, // 2% 幸运日
   };
 
-  // 连续打卡
-  const yesterday = new Date(); yesterday.setDate(yesterday.getDate() - 1);
-  const yestStr = yesterday.toISOString().slice(0, 10);
-  if (data.stats.lastActiveDate === yestStr) { data.stats.streakDays++; }
-  else if (data.stats.lastActiveDate !== today) { data.stats.streakDays = 1; }
-  if (data.stats.streakDays > (data.stats.longestStreak || 0)) { data.stats.longestStreak = data.stats.streakDays; }
+  // 连续打卡不再"打开就算"，改成当天完成 ≥3 项任务才算一次打卡
   data.stats.lastActiveDate = today;
+}
+
+/** 每天算一次打卡所需完成的任务数 */
+const CHECKIN_MIN_TASKS = 3;
+
+/** 今天已完成几项任务（学科按科计，运动/随机/特长各算 1 项） */
+function countDoneTasks(dt) {
+  if (!dt) return 0;
+  return (dt.homeworkDone || []).length
+    + (dt.exerciseDone ? 1 : 0)
+    + (dt.randomDone ? 1 : 0)
+    + (dt.talentDone ? 1 : 0);
+}
+
+/**
+ * 判定今天是否达成"打卡"：完成 ≥3 项任务。
+ * 达成后立刻结算连续天数，不用等第二天。
+ */
+function checkDailyStreak(data) {
+  const dt = data.dailyTasks;
+  if (countDoneTasks(dt) < CHECKIN_MIN_TASKS) return false;
+
+  const today = new Date().toISOString().slice(0, 10);
+  if (data.stats.lastCheckinDate === today) return false;  // 今天已经算过
+
+  const y = new Date(); y.setDate(y.getDate() - 1);
+  const yestStr = y.toISOString().slice(0, 10);
+  if (data.stats.lastCheckinDate === yestStr) {
+    data.stats.streakDays = (data.stats.streakDays || 0) + 1;
+  } else {
+    data.stats.streakDays = 1;
+  }
+  data.stats.lastCheckinDate = today;
+  data.stats.lastActiveDate = today;
+  if (data.stats.streakDays > (data.stats.longestStreak || 0)) {
+    data.stats.longestStreak = data.stats.streakDays;
+  }
+  Storage._save();
+  showToast('🔥 今日打卡成功！连续 ' + data.stats.streakDays + ' 天', 'success');
+  return true;
+}
+
+/** 打开应用时校正连续天数：断签归零，今天已完成但没记账的补上 */
+function refreshStreakState(data) {
+  const today = new Date().toISOString().slice(0, 10);
+  const y = new Date(); y.setDate(y.getDate() - 1);
+  const yestStr = y.toISOString().slice(0, 10);
+  const lc = data.stats.lastCheckinDate || '';
+
+  if (lc && lc !== today && lc !== yestStr && data.stats.streakDays !== 0) {
+    data.stats.streakDays = 0;   // 中间断了，连续天数清零（最长记录保留）
+    Storage._save();
+  }
+  checkDailyStreak(data);
 }
 
 function initChildView() {
@@ -4186,6 +4259,7 @@ function initChildView() {
   document.body.classList.remove('tree-girl', 'tree-boy', 'tree-island');
   document.body.classList.add('tree-' + data.treeType);
   resetDailyTasks(data);
+  refreshStreakState(data);   // 连续打卡按"当天完成≥3项"结算
   Storage._save();
   renderChildUI(data);
   bindTaskButtons();
@@ -4200,6 +4274,23 @@ function initChildView() {
 function renderChildUI(data) {
   DOM.treeNameDisplay.textContent = '🌳 ' + (data.treeName || '成长树');
   DOM.streakCount.textContent = data.stats.streakDays;
+
+  // 今日打卡进度：当天完成 ≥3 项才算一次打卡
+  let hint = document.getElementById('checkin-hint');
+  if (!hint) {
+    hint = document.createElement('span');
+    hint.id = 'checkin-hint';
+    hint.className = 'checkin-hint';
+    DOM.streakCount.insertAdjacentElement('afterend', hint);
+  }
+  const doneCnt = countDoneTasks(data.dailyTasks);
+  if (doneCnt >= CHECKIN_MIN_TASKS) {
+    hint.textContent = '今日已打卡 ✅';
+    hint.classList.add('done');
+  } else {
+    hint.textContent = '今日 ' + doneCnt + '/' + CHECKIN_MIN_TASKS;
+    hint.classList.remove('done');
+  }
 
   // 试用标识（可点击激活）— 先清除旧的防止累积
   const oldBadges = document.querySelectorAll('.trial-top-badge');
@@ -4735,7 +4826,8 @@ function resetTree() {
   data.badges = badges;
   data.stats = stats;
   data.unlockedAwards = unlockedAwards;
-  data.stats.streakDays = 1; // 重新种树也算新开始
+  data.stats.streakDays = 0; // 重新种树从零开始，当天完成 3 项后重新计为 1 天
+  data.stats.lastCheckinDate = '';
   data.stats.lastActiveDate = today;
   if (!data.stats._firstActiveDate) data.stats._firstActiveDate = today;
 
@@ -5195,6 +5287,7 @@ addWaterDrop = function (n) {
   const result = _origAddWaterDrop(n);
   if (result !== false) {
     const data = Storage.getAll();
+    checkDailyStreak(data);   // 当天满 3 项即时结算连续打卡
     if (!data.postMaxMode) {
       checkAwards(data);
     } else {
@@ -6283,9 +6376,8 @@ function showDevPanel() {
           randomDone: false, randomTaskToday: '', randomTaskCat: '', randomSwapCount: 0,
           talentDone: false, waterToday: 0, luckyDay: false,
         };
-        d.stats.streakDays = (d.stats.streakDays || 0) + 1;
-        if (d.stats.streakDays > (d.stats.longestStreak || 0)) d.stats.longestStreak = d.stats.streakDays;
         d.stats.lastActiveDate = today;
+        // 连续打卡改为"当天完成≥3项"结算，模拟跨天不再自动 +1
         // 重新抽取任务
         d.dailyTasks.date = today;
         const ex = pickRandomExercise(d);
@@ -6295,7 +6387,7 @@ function showDevPanel() {
         d.dailyTasks.randomTaskCat = rd.cat;
         Storage._save();
         refreshAfterDevAction();
-        showToast('🌅 已模拟跨天，连续打卡 ' + d.stats.streakDays + ' 天', 'success');
+        showToast('🌅 已模拟跨天，今日完成 3 项后连续天数 +1', 'success');
         break;
       }
       case 'lucky': {
