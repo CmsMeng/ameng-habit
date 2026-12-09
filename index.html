@@ -2074,6 +2074,99 @@ input:focus {
 
 .encourage-actions .btn { flex: 1; }
 
+/* ===== 5 题行为自测 ===== */
+.quiz-wrap { padding: 2px 0 4px; }
+
+.quiz-progress {
+  font-size: 11px;
+  font-weight: 700;
+  color: #5B8C4E;
+  letter-spacing: .5px;
+}
+
+.quiz-q {
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.55;
+  color: var(--text-primary);
+  margin: 8px 0 14px;
+}
+
+.quiz-opts { display: flex; flex-direction: column; gap: 8px; }
+
+.quiz-opt {
+  text-align: left;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--text-primary);
+  background: rgba(255,255,255,0.9);
+  border: 1.5px solid rgba(200,180,160,0.45);
+  border-radius: 12px;
+  padding: 12px 14px;
+  cursor: pointer;
+  transition: all .15s ease;
+}
+
+.quiz-opt:active,
+.quiz-opt:hover {
+  border-color: var(--color-primary);
+  background: rgba(124,197,118,0.12);
+}
+
+.quiz-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 14px;
+}
+
+.quiz-result-card {
+  text-align: center;
+  padding: 16px 12px;
+  margin: 10px 0 14px;
+  border-radius: 16px;
+  background: linear-gradient(160deg, rgba(255,252,245,0.95), rgba(255,255,255,0.95));
+  border: 1.5px solid rgba(200,180,160,0.35);
+}
+
+.quiz-result-icon { font-size: 34px; line-height: 1.2; }
+
+.quiz-result-name {
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--text-primary);
+  margin-top: 2px;
+}
+
+.quiz-result-tag {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+
+.quiz-bars { display: flex; flex-direction: column; gap: 7px; }
+
+.quiz-bar-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+}
+
+.quiz-bar-name { width: 42px; color: var(--text-secondary); white-space: nowrap; }
+
+.quiz-bar-track {
+  flex: 1;
+  height: 8px;
+  border-radius: 6px;
+  background: rgba(0,0,0,0.06);
+  overflow: hidden;
+}
+
+.quiz-bar-fill { display: block; height: 100%; border-radius: 6px; transition: width .3s ease; }
+
+.quiz-bar-num { width: 16px; text-align: right; color: var(--text-muted); }
+
 </style>
 </head>
 <body class="tree-girl">
@@ -3252,6 +3345,153 @@ function escHTML(s) {
   return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
+// ----- 5 题行为自测（判断成长风格）-----
+const STYLE_QUIZ = [
+  {
+    q: '让他开始写作业，通常是什么样？',
+    opts: [
+      { s: 'fire',  t: '先动一会儿才坐得住，坐下了也总想起来' },
+      { s: 'earth', t: '按自己的顺序把书本摆好，再开始写' },
+      { s: 'air',   t: '一边写一边问问题，或者换着科目做' },
+      { s: 'water', t: '要你先陪一会儿、说说话才进入状态' },
+    ],
+  },
+  {
+    q: '遇到一道怎么都不会的题，他第一反应是？',
+    opts: [
+      { s: 'fire',  t: '烦、急，拍桌子或者说“我不做了”' },
+      { s: 'earth', t: '一遍遍读题，想找出卡在哪一步' },
+      { s: 'air',   t: '换个思路试，或者跑去问“为什么”' },
+      { s: 'water', t: '不吭声，眼圈发红，怕自己笨' },
+    ],
+  },
+  {
+    q: '任务做到一半被叫停（吃饭、出门），他会？',
+    opts: [
+      { s: 'fire',  t: '当场抗议，声音大，情绪来得快' },
+      { s: 'earth', t: '坚持“我要做完这一项”才肯走' },
+      { s: 'air',   t: '马上被新事情吸引，原来那件就忘了' },
+      { s: 'water', t: '不说什么，但明显不高兴，很久缓不过来' },
+    ],
+  },
+  {
+    q: '第一次去新地方、做新任务（新兴趣班、新本子），他会？',
+    opts: [
+      { s: 'fire',  t: '抢在最前面，先试了再说' },
+      { s: 'earth', t: '先问清楚“要怎么做、做多久”才肯动' },
+      { s: 'air',   t: '到处看、到处摸，什么都想试一下' },
+      { s: 'water', t: '躲在你身后，要你陪着才敢去' },
+    ],
+  },
+  {
+    q: '完成一件挺难的事之后，他最在意的是？',
+    opts: [
+      { s: 'fire',  t: '马上想再来一次，或者挑战更难的' },
+      { s: 'earth', t: '打钩、记录，看到“完成”最开心' },
+      { s: 'air',   t: '讲给别人听，或者琢磨出别的玩法' },
+      { s: 'water', t: '看你一眼，等你夸他、抱他一下' },
+    ],
+  },
+];
+
+const STYLE_COLORS = { fire: '#E8734A', earth: '#B08968', air: '#5FA8D3', water: '#5B7FD6' };
+
+let quizIdx = 0;
+let quizScores = null;
+let quizAnswers = [];
+
+function startStyleQuiz() {
+  quizIdx = 0;
+  quizScores = { fire: 0, earth: 0, air: 0, water: 0 };
+  quizAnswers = [];
+}
+
+function renderStyleQuiz(container, onExit, onApply) {
+  if (quizIdx >= STYLE_QUIZ.length) return renderStyleQuizResult(container, onExit, onApply);
+  const item = STYLE_QUIZ[quizIdx];
+  container.innerHTML =
+    '<div class="quiz-wrap">' +
+      '<div class="quiz-progress">第 ' + (quizIdx + 1) + ' / ' + STYLE_QUIZ.length + ' 题</div>' +
+      '<div class="quiz-q">' + escHTML(item.q) + '</div>' +
+      '<div class="quiz-opts">' +
+        item.opts.map((o, i) => '<button class="quiz-opt" data-i="' + i + '">' + escHTML(o.t) + '</button>').join('') +
+      '</div>' +
+      '<div class="quiz-foot">' +
+        (quizIdx > 0 ? '<button class="btn btn-sm btn-outline" id="quiz-back">← 上一题</button>' : '<span></span>') +
+        '<button class="btn btn-sm btn-outline" id="quiz-exit">先不测了</button>' +
+      '</div>' +
+    '</div>';
+
+  container.querySelectorAll('.quiz-opt').forEach(btn => {
+    btn.onclick = () => {
+      const o = item.opts[parseInt(btn.dataset.i, 10)];
+      quizScores[o.s]++;
+      quizAnswers.push(o.s);
+      quizIdx++;
+      renderStyleQuiz(container, onExit, onApply);
+    };
+  });
+  const backBtn = container.querySelector('#quiz-back');
+  if (backBtn) {
+    backBtn.onclick = () => {
+      quizIdx--;
+      const last = quizAnswers.pop();
+      if (last) quizScores[last] = Math.max(0, quizScores[last] - 1);
+      renderStyleQuiz(container, onExit, onApply);
+    };
+  }
+  container.querySelector('#quiz-exit').onclick = onExit;
+}
+
+function computeQuizStyle() {
+  let best = 0;
+  STYLE_KEYS.forEach(k => { if (quizScores[k] > best) best = quizScores[k]; });
+  const tied = STYLE_KEYS.filter(k => quizScores[k] === best);
+  if (tied.length === 1) return { style: tied[0], tied: false };
+  // 并列时按"面对困难"（第2题）→"面对新事物"（第4题）的顺序打破
+  for (const qi of [1, 3, 0, 2, 4]) {
+    const a = quizAnswers[qi];
+    if (a && tied.indexOf(a) >= 0) return { style: a, tied: true };
+  }
+  return { style: tied[0], tied: true };
+}
+
+function renderStyleQuizResult(container, onExit, onApply) {
+  const res = computeQuizStyle();
+  const prof = STYLE_PROFILES[res.style];
+  const total = Object.values(quizScores).reduce((a, b) => a + b, 0) || 1;
+  const bars = STYLE_KEYS.map(k => {
+    const p = STYLE_PROFILES[k];
+    const pct = Math.round(quizScores[k] / total * 100);
+    return '<div class="quiz-bar-row">' +
+      '<span class="quiz-bar-name">' + p.icon + ' ' + p.short + '</span>' +
+      '<span class="quiz-bar-track"><span class="quiz-bar-fill" style="width:' + Math.max(pct, 2) + '%;background:' + STYLE_COLORS[k] + '"></span></span>' +
+      '<span class="quiz-bar-num">' + quizScores[k] + '</span></div>';
+  }).join('');
+
+  container.innerHTML =
+    '<div class="quiz-wrap quiz-result">' +
+      '<div class="quiz-progress">测完了</div>' +
+      '<div class="quiz-result-card">' +
+        '<div class="quiz-result-icon">' + prof.icon + '</div>' +
+        '<div class="quiz-result-name">' + prof.name + '</div>' +
+        '<div class="quiz-result-tag">' + prof.tagline + '</div>' +
+      '</div>' +
+      '<div class="quiz-bars">' + bars + '</div>' +
+      '<p class="input-hint" style="margin-top:8px">' +
+        (res.tied ? '有两类分数一样高，说明他两种都像。建议选更接近平时表现的那个，家长面板随时能改。'
+                  : '这只是按你观察到的行为做的初步判断，不是测验分数，也不是给孩子贴标签。') +
+      '</p>' +
+      '<button class="btn btn-primary btn-full" style="margin-top:12px" id="quiz-apply">用这个风格：' + prof.name + '</button>' +
+      '<button class="btn btn-outline btn-full" style="margin-top:6px" id="quiz-retry">重新测一次</button>' +
+      '<button class="btn btn-outline btn-full" style="margin-top:6px" id="quiz-exit2">先不测，我自己选</button>' +
+    '</div>';
+
+  container.querySelector('#quiz-apply').onclick = () => onApply(res.style);
+  container.querySelector('#quiz-retry').onclick = () => { startStyleQuiz(); renderStyleQuiz(container, onExit, onApply); };
+  container.querySelector('#quiz-exit2').onclick = onExit;
+}
+
 // ----- 第 2 步：树风格 + 树命名 -----
 function renderStep2_TreeStyle(body) {
   const sel = (t) => setupData.treeType === t ? ' selected' : '';
@@ -3269,7 +3509,8 @@ function renderStep2_TreeStyle(body) {
     '<input type="text" id="tree-name-inp" placeholder="如：小美的成长树" value="' + escHTML(setupData.treeName) + '" maxlength="20"></div>' +
     '<p class="input-hint" id="tree-name-hint" style="margin-top:4px">孩子每天都能看到这个名字哦</p>' +
     '<label class="input-label" style="margin-top:18px;display:block">孩子更像哪一棵小树？</label>' +
-    '<p class="input-hint" style="margin:-4px 0 8px">这是按孩子的做事方式分的四类，不是星座。选不准就按平时的样子挑，家长面板随时能改</p>' +
+    '<p class="input-hint" style="margin:-4px 0 8px">这是按孩子的做事方式分的四类，不是星座。选不准就做下面这 5 道题，家长面板随时能改</p>' +
+    '<button class="btn btn-outline btn-full" id="btn-style-quiz" style="margin-bottom:10px">🧪 不确定？做 5 题自测（约 1 分钟）</button>' +
     '<div class="kid-style-grid">' +
       STYLE_KEYS.map(k => {
         const p = STYLE_PROFILES[k];
@@ -3292,6 +3533,18 @@ function renderStep2_TreeStyle(body) {
       renderStep2_TreeStyle(body);
     };
   });
+  body.querySelector('#btn-style-quiz').onclick = () => {
+    const nameInp = body.querySelector('#tree-name-inp');
+    if (nameInp) setupData.treeName = nameInp.value.trim() || setupData.treeName;
+    startStyleQuiz();
+    renderStyleQuiz(body,
+      () => renderStep2_TreeStyle(body),
+      (style) => {
+        setupData.childStyle = style;
+        renderStep2_TreeStyle(body);
+        showToast('已选：' + STYLE_PROFILES[style].name, 'success');
+      });
+  };
 }
 
 // ----- 第 3 步：任务强度 -----
@@ -5873,7 +6126,8 @@ function renderParentStyle(detail, data) {
     '<label class="menu-item" style="margin-top:14px;display:flex;align-items:center;gap:8px">' +
       '<input type="checkbox" id="pp-encourage-on" ' + (data.encourageOn !== false ? 'checked' : '') + '> 完成任务时弹出家长鼓励卡（每天最多 3 次）' +
     '</label>' +
-    '<button class="btn btn-outline btn-full" style="margin-top:10px" id="btn-pp-style-test">👀 预览一张鼓励卡</button>' +
+    '<button class="btn btn-outline btn-full" style="margin-top:10px" id="btn-pp-style-quiz">🧪 重新做 5 题自测</button>' +
+    '<button class="btn btn-outline btn-full" style="margin-top:4px" id="btn-pp-style-test">👀 预览一张鼓励卡</button>' +
     '<button class="btn btn-outline btn-full" style="margin-top:4px" id="btn-pp-style-back">← 返回菜单</button>';
   detail.innerHTML = html;
 
@@ -5887,6 +6141,16 @@ function renderParentStyle(detail, data) {
   detail.querySelector('#pp-encourage-on').onchange = (e) => {
     Storage.update({ encourageOn: e.target.checked });
     showToast(e.target.checked ? '鼓励卡已开启' : '鼓励卡已关闭');
+  };
+  detail.querySelector('#btn-pp-style-quiz').onclick = () => {
+    startStyleQuiz();
+    renderStyleQuiz(detail,
+      () => renderParentStyle(detail, Storage.getAll()),
+      (style) => {
+        Storage.update({ childStyle: style });
+        renderParentStyle(detail, Storage.getAll());
+        showToast('已切换为 ' + STYLE_PROFILES[style].name, 'success');
+      });
   };
   detail.querySelector('#btn-pp-style-test').onclick = () => maybeShowEncourage('task', true);
   detail.querySelector('#btn-pp-style-back').onclick = () => detail.classList.add('hidden');
