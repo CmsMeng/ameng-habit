@@ -1,0 +1,26 @@
+{
+  "name": "好习惯浇水打卡",
+  "short_name": "浇水打卡",
+  "description": "完成任务、为成长树浇水，帮孩子把好习惯坚持下去。",
+  "lang": "zh-CN",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#5B8C5A",
+  "theme_color": "#5B8C5A",
+  "icons": [
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
