@@ -1,7 +1,7 @@
 {
-  "name": "好习惯浇水打卡",
-  "short_name": "浇水打卡",
-  "description": "完成任务、为成长树浇水，帮孩子把好习惯坚持下去。",
+  "name": "每天浇浇水",
+  "short_name": "每天浇浇水",
+  "description": "每天浇浇水：每天完成 3 件小事，为成长树浇水，好习惯自己长。",
   "lang": "zh-CN",
   "start_url": "./",
   "scope": "./",

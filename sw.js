@@ -1,5 +1,5 @@
-/* 好习惯浇水打卡 — service worker，构建于 202612091232 */
-const CACHE = 'habit-tree-202612091232';
+/* 每天浇浇水 — service worker，构建于 202612101106 */
+const CACHE = 'habit-tree-202612101106';
 const ASSETS = ['./', './index.html', './manifest.json', './icon-512.png'];
 
 self.addEventListener('install', e => {
