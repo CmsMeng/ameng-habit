@@ -2167,6 +2167,101 @@ input:focus {
 
 .quiz-bar-num { width: 16px; text-align: right; color: var(--text-muted); }
 
+/* ===== 每日打卡提示 / 本周挑战 / 阶段对照 ===== */
+.task-tip {
+  margin: 10px 0 0;
+  font-size: 11px;
+  line-height: 1.6;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.challenge-card {
+  margin-top: 12px;
+  padding: 14px 14px 12px;
+  border-radius: 16px;
+  background: linear-gradient(160deg, #FFF9E8 0%, #FFFDF7 70%);
+  border: 1.5px solid rgba(224,178,84,0.45);
+  box-shadow: 0 4px 14px rgba(190,150,60,0.12);
+}
+
+.challenge-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.challenge-title { font-size: 14px; font-weight: 800; color: #8A5A00; }
+
+.challenge-tag {
+  font-size: 10px;
+  color: #A8791F;
+  background: rgba(255,236,190,0.9);
+  border-radius: 10px;
+  padding: 2px 8px;
+  white-space: nowrap;
+}
+
+.challenge-text {
+  margin: 8px 0 10px;
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--text-primary);
+}
+
+.stage-drop-box {
+  margin-top: 16px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #FAF7F1;
+  border: 1px solid #EDE3D6;
+}
+
+.stage-drop-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-secondary);
+  margin-bottom: 6px;
+}
+
+.stage-drop-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  padding: 3px 0;
+  color: var(--text-primary);
+}
+
+.stage-drop-need { color: var(--color-primary-dark); font-weight: 700; }
+
+.stage-drop-tip {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed #E4D8C8;
+  font-size: 11px;
+  line-height: 1.65;
+  color: var(--text-muted);
+}
+
+.award-next {
+  font-size: 12px;
+  font-weight: 700;
+  color: #8A5A00;
+  background: rgba(255,240,205,0.7);
+  border-radius: 10px;
+  padding: 8px 10px;
+  margin-bottom: 2px;
+}
+
+.award-next-meta {
+  display: block;
+  margin-top: 2px;
+  font-weight: 400;
+  font-size: 11px;
+  color: #A8791F;
+}
+
 </style>
 </head>
 <body class="tree-girl">
@@ -2302,7 +2397,7 @@ input:focus {
       <!-- 学科任务 -->
       <div class="task-row" id="task-homework">
         <span class="task-row-icon">📖</span>
-        <span class="task-row-label">学科作业</span>
+        <span class="task-row-label">每日打卡</span>
         <span class="task-row-status" id="hw-status"></span>
         <button class="btn btn-xs btn-outline task-row-btn" id="btn-hw-detail">计时</button>
       </div>
@@ -2338,6 +2433,18 @@ input:focus {
         <span class="task-row-desc" id="ta-desc">—</span>
         <button class="btn btn-xs btn-primary" id="btn-ta-done">✅ 完成</button>
       </div>
+
+      <p class="task-tip">💧 每完成 1 项打卡得 1 颗水滴，每天最多 6 颗（树喝饱就明天再来）</p>
+    </section>
+
+    <!-- 本周挑战（周一/周二做完当天任务后掉落） -->
+    <section class="challenge-card hidden" id="challenge-card">
+      <div class="challenge-head">
+        <span class="challenge-title">🏆 本周挑战</span>
+        <span class="challenge-tag" id="challenge-tag">本周内完成都算</span>
+      </div>
+      <p class="challenge-text" id="challenge-text">—</p>
+      <button class="btn btn-primary btn-full" id="btn-challenge-done">我完成了，领 5 滴</button>
     </section>
 
     <!-- 荣誉墙入口 -->
@@ -2407,6 +2514,7 @@ input:focus {
         <button class="menu-item" data-panel="subjects">📚 打卡类别</button>
         <button class="menu-item" data-panel="exercise">🏃 运动设置</button>
         <button class="menu-item" data-panel="random">🎲 随机任务设置</button>
+        <button class="menu-item" data-panel="challenge">🏆 本周挑战设置</button>
         <button class="menu-item" data-panel="talent">🎵 特长任务设置</button>
         <button class="menu-item" data-panel="style">🌿 成长风格与鼓励</button>
         <button class="menu-item" data-panel="tree">🌳 成长树设置</button>
@@ -2517,6 +2625,23 @@ const STAGES = [
 
 const DAILY_MAX_DROPS = 6;
 
+/** 本周挑战：默认 10 个（家长可增删） */
+const CHALLENGE_DEFAULT_TASKS = [
+  '和爸爸妈妈一起大扫除（客厅或自己的房间）',
+  '跟爸爸妈妈去超市采购，帮忙列清单、找东西、算钱',
+  '连续 5 天自己整理书包，不用提醒',
+  '连续 5 天按时起床，不赖床',
+  '连续 5 天饭前摆碗筷、饭后帮忙收碗',
+  '照顾一盆植物一周：浇水、晒太阳',
+  '连续 5 天睡前把第二天要穿的衣服准备好',
+  '和爸爸妈妈一起做一顿饭（洗菜、打蛋、摆盘）',
+  '连续 5 天主动对家人说一句感谢的话',
+  '一周不用提醒，写完作业自己检查一遍',
+];
+
+/** 本周挑战完成奖励水滴数（一次性结算，不占每日 6 滴上限） */
+const CHALLENGE_REWARD = 5;
+
 // ============================================
 // 2. Storage 模块
 // ============================================
@@ -2617,6 +2742,14 @@ const Storage = {
       // 四种成长风格：火/土/风/水
       childStyle: 'air',
       encourageOn: true,
+      // 本周挑战（每周一或周二完成当天全部任务后掉落 1 个）
+      challengeTasks: CHALLENGE_DEFAULT_TASKS.slice(),
+      weeklyChallenge: {
+        weekStart: '',   // 本周挑战所属周的周一（YYYY-MM-DD）
+        task: '',        // 本周挑战内容
+        done: false,     // 是否已完成结算
+        doneDate: '',    // 完成日期
+      },
       badges: [],
       unlockedAwards: [],
       parentLockUntil: 0,        // 密码错误锁定时间戳
@@ -3254,7 +3387,7 @@ const SETUP_STEPS = [
   { title: '成长树风格 & 命名', desc: '选择孩子喜欢的树型，给树取个名字' },
   { title: '任务强度选择', desc: '决定成长树完全成长需要的总水滴数' },
   { title: '打卡类别', desc: '设置新学期需要打卡的类别' },
-  { title: '运动任务难度', desc: '调整天项运动的数量要求' },
+  { title: '运动任务难度', desc: '调整每日运动项目的数量要求' },
   { title: '设置奖励', desc: '为孩子设置成长奖励' },
   { title: '确认设置', desc: '' },
 ];
@@ -3548,6 +3681,46 @@ function renderStep2_TreeStyle(body) {
 }
 
 // ----- 第 3 步：任务强度 -----
+/** 按总水滴数计算 5 个阶段门槛（与 completeSetup 保持一致） */
+function calcStageThresholds(total) {
+  return [
+    Math.ceil(total * 0.10),
+    Math.ceil(total * 0.25),
+    Math.ceil(total * 0.45),
+    Math.ceil(total * 0.70),
+    total,
+  ];
+}
+
+/** 阶段 → 需要多少滴水，用于设置向导和奖励设置 */
+function stageDropList(total) {
+  const th = calcStageThresholds(total);
+  return [
+    { icon: '🌰', name: '种子期', at: 0 },
+    { icon: '🌿', name: '幼苗期', at: th[0] },
+    { icon: '🌳', name: '小树期', at: th[1] },
+    { icon: '🌸', name: '开花期', at: th[2] },
+    { icon: '🍎', name: '结果期', at: th[3] },
+    { icon: '⭐', name: '满级', at: th[4] },
+  ];
+}
+
+/** 设置向导 / 奖励设置里的「阶段 → 水滴」对照表 */
+function stageTableHtml(total) {
+  const list = stageDropList(total);
+  let rows = '';
+  list.forEach((s, i) => {
+    const need = i === 0 ? '起步' : s.at + ' 滴';
+    rows += '<div class="stage-drop-row"><span class="stage-drop-name">' + s.icon + ' ' + s.name + '</span>' +
+      '<span class="stage-drop-need">' + need + '</span></div>';
+  });
+  return '<div class="stage-drop-box">' +
+    '<div class="stage-drop-title">每个阶段需要多少水滴（满级共 ' + total + ' 滴）</div>' +
+    rows +
+    '<div class="stage-drop-tip">💧 每完成 1 项打卡得 1 颗水滴，每天最多 6 颗。按每天做满算，大约 ' + Math.ceil(total / 6) + ' 天能养到满级。</div>' +
+    '</div>';
+}
+
 function renderStep3_Intensity(body) {
   const modes = [
     { key: 60, icon: '🌱', name: '轻松模式', drops: 60, days: '12-15', scene: '低年级、学期较短' },
@@ -3566,7 +3739,8 @@ function renderStep3_Intensity(body) {
     '<div class="form-group" style="margin-top:14px">' +
     '<label class="input-label" style="display:flex;align-items:center;gap:8px;cursor:pointer">' +
     '<input type="checkbox" id="chk-custom" ' + (isCustom ? 'checked' : '') + '> ⚙️ 自定义水滴数</label>' +
-    '<input type="number" id="custom-drops" class="custom-drops-inp" min="50" max="300" value="' + setupData.treeTotalDrops + '" ' + (isCustom ? '' : 'disabled') + ' style="margin-top:8px;width:120px"></div>';
+    '<input type="number" id="custom-drops" class="custom-drops-inp" min="50" max="300" value="' + setupData.treeTotalDrops + '" ' + (isCustom ? '' : 'disabled') + ' style="margin-top:8px;width:120px"></div>' +
+    stageTableHtml(setupData.treeTotalDrops);
   body.innerHTML = html;
 
   // 绑定
@@ -3676,7 +3850,7 @@ function renderStep5_Exercise(body) {
   grades.forEach(g => {
     html += '<button class="btn btn-sm ' + (g === curGrade ? 'btn-primary' : 'btn-outline') + ' grade-btn" data-grade="' + g + '">' + g + '</button>';
   });
-  html += '</div><label class="input-label">调整天项运动数量（天天随机抽 1 项）</label><div id="ex-list">';
+  html += '</div><label class="input-label">调整每日运动数量（每天随机抽 1 项）</label><div id="ex-list">';
   const keys = Object.keys(exercises);
   keys.forEach(name => {
     const ex = exercises[name];
@@ -3734,12 +3908,14 @@ function renderStep5_Exercise(body) {
 // ----- 第 6 步：奖项设置 -----
 function renderStep6_Awards(body) {
   const awards = setupData.awards || [];
-  const stages = ['种子期', '幼苗期', '小树期', '开花期', '结果期', '满级'];
-  let html = '<label class="input-label">设置成长奖励（2-5 个）</label><div id="award-rows">';
+  const stageOpts = stageDropList(setupData.treeTotalDrops || 100);
+  let html = '<label class="input-label">设置成长奖励（2-5 个）</label>' +
+    '<p class="input-hint" style="margin:-4px 0 8px">右边选的是「树长到哪个阶段时解锁这份奖励」，括号里是这个阶段需要的水滴数</p>' +
+    '<div id="award-rows">';
   awards.forEach((a, i) => {
     html += '<div class="award-row" data-idx="' + i + '">' +
       '<input type="text" class="award-name" value="' + escHTML(a.name || '') + '" placeholder="奖项名称" maxlength="20">' +
-      '<select class="award-stage">' + stages.map((s, si) => '<option value="' + si + '"' + (a.stage === si ? ' selected' : '') + '>' + s + '</option>').join('') + '</select>' +
+      '<select class="award-stage">' + stageOpts.map((s, si) => '<option value="' + si + '"' + (a.stage === si ? ' selected' : '') + '>' + s.icon + ' ' + s.name + '（' + (si === 0 ? '0 滴起' : s.at + ' 滴') + '）' + '</option>').join('') + '</select>' +
       '<select class="award-vis">' +
         '<option value="0"' + (!a.hidden ? ' selected' : '') + '>🔓 公开</option>' +
         '<option value="1"' + (a.hidden ? ' selected' : '') + '>🎁 隐藏</option></select>' +
@@ -3867,13 +4043,7 @@ function validateStep(step) {
 function completeSetup() {
   const d = setupData;
   const total = d.treeTotalDrops;
-  const thresholds = [
-    Math.ceil(total * 0.10),
-    Math.ceil(total * 0.25),
-    Math.ceil(total * 0.45),
-    Math.ceil(total * 0.70),
-    total,
-  ];
+  const thresholds = calcStageThresholds(total);
 
   Storage.update({
     parentPassword: d.parentPassword,
@@ -4804,6 +4974,96 @@ function refreshStreakState(data) {
   checkDailyStreak(data);
 }
 
+// ----- 本周挑战 -----
+/** 本周周一（沿用项目现有 UTC 日期口径，早 8 点跨天） */
+function getWeekStartStr() {
+  const d = new Date();
+  const day = d.getUTCDay();            // 0=周日
+  const diff = day === 0 ? 6 : day - 1; // 回退到周一
+  d.setUTCDate(d.getUTCDate() - diff);
+  return d.toISOString().slice(0, 10);
+}
+
+/** 只有周一、周二掉落 */
+function isChallengeDropDay() {
+  const day = new Date().getUTCDay();
+  return day === 1 || day === 2;
+}
+
+/** 本周挑战是否属于本周（跨周自动作废） */
+function isChallengeThisWeek(data) {
+  const wc = data.weeklyChallenge;
+  return !!(wc && wc.task && wc.weekStart === getWeekStartStr());
+}
+
+/** 当天任务是否全部做完（做满每日 6 滴也算） */
+function allDailyTasksDone(data) {
+  const dt = data.dailyTasks;
+  if (!dt) return false;
+  if (!data.postMaxMode && dt.waterToday >= DAILY_MAX_DROPS) return true;
+  const subjects = data.subjects || [];
+  const hwAll = subjects.length > 0 && (dt.homeworkDone || []).length >= subjects.length;
+  const talentOk = !data.customTalentTask || dt.talentDone;
+  return hwAll && dt.exerciseDone && dt.randomDone && talentOk;
+}
+
+/**
+ * 周一/周二做完当天全部任务后，掉落本周挑战。
+ * force=true 时忽略星期限制（家长面板测试用）。
+ */
+function maybeDropWeeklyChallenge(data, force) {
+  if (!data || data.setupCompleted === false) return false;
+  if (!force && !isChallengeDropDay()) return false;
+  const pool = data.challengeTasks || [];
+  if (pool.length === 0) return false;
+  const wc = data.weeklyChallenge || (data.weeklyChallenge = { weekStart: '', task: '', done: false, doneDate: '' });
+  if (wc.weekStart === getWeekStartStr()) return false;   // 本周已掉过
+  if (!force && !allDailyTasksDone(data)) return false;
+
+  const task = pool[Math.floor(Math.random() * pool.length)];
+  wc.weekStart = getWeekStartStr();
+  wc.task = task;
+  wc.done = false;
+  wc.doneDate = '';
+  Storage._save();
+  renderChildUI(data);
+  showBadgePopup('🏆', '本周挑战掉落！', task + '（完成可得 ' + CHALLENGE_REWARD + ' 颗水滴）');
+  Sound.stageUp(3);
+  return true;
+}
+
+/** 完成本周挑战：一次性结算 5 颗水滴（不占每日 6 滴上限） */
+function settleWeeklyChallenge() {
+  const data = Storage.getAll();
+  const wc = data.weeklyChallenge;
+  if (!wc || !wc.task || wc.done) return false;
+  if (wc.weekStart !== getWeekStartStr()) {
+    showToast('这个挑战是上周的，已经过期了', 'warning');
+    return false;
+  }
+  wc.done = true;
+  wc.doneDate = new Date().toISOString().slice(0, 10);
+  data.stats.totalChallenge = (data.stats.totalChallenge || 0) + 1;
+
+  const prevStage = data.treeStage;
+  if (data.postMaxMode) data.postMaxDrops = (data.postMaxDrops || 0) + CHALLENGE_REWARD;
+  else data.waterDrops += CHALLENGE_REWARD;
+  if (!data.postMaxMode) updateTreeStage(data);
+  Storage._save();
+  renderChildUI(data);
+  spawnConfetti(80);
+  Sound.stageUp(2);
+
+  if (data.treeStage > prevStage) {
+    const st = STAGES[data.treeStage];
+    setTimeout(() => showToast(st.icon + ' 成长树成长了！进入「' + st.name + '」', 'success'), 600);
+  }
+  setTimeout(() => {
+    showBadgePopup('🎉', '本周挑战完成！', '一次性到账 ' + CHALLENGE_REWARD + ' 颗水滴，已直接浇到树上');
+  }, 300);
+  return true;
+}
+
 function initChildView() {
   const data = Storage.getAll();
   document.body.classList.remove('tree-girl', 'tree-boy', 'tree-island');
@@ -4920,6 +5180,31 @@ function renderChildUI(data) {
   // 荣誉
   $('#badge-count').textContent = data.badges.length;
   renderAwardsBar(data);
+
+  // 本周挑战卡片
+  renderChallengeCard(data);
+}
+
+/** 本周挑战卡片：只在任务属于本周时显示 */
+function renderChallengeCard(data) {
+  const card = $('#challenge-card');
+  if (!card) return;
+  if (!isChallengeThisWeek(data)) { card.classList.add('hidden'); return; }
+  const wc = data.weeklyChallenge;
+  card.classList.remove('hidden');
+  $('#challenge-text').textContent = wc.task;
+  const tag = $('#challenge-tag');
+  const btn = $('#btn-challenge-done');
+  btn.onclick = () => settleWeeklyChallenge();
+  if (wc.done) {
+    tag.textContent = '已完成 ✅';
+    btn.textContent = '已领 ' + CHALLENGE_REWARD + ' 滴';
+    btn.classList.add('disabled');
+  } else {
+    tag.textContent = '本周内完成都算';
+    btn.textContent = '我完成了，领 ' + CHALLENGE_REWARD + ' 滴';
+    btn.classList.remove('disabled');
+  }
 }
 
 function renderHomeworkChips(data) {
@@ -5006,16 +5291,34 @@ function renderAwardsBar(data) {
   }
 
   // 普通模式
-  if (unlocked.length === 0) { bar.innerHTML = ''; return; }
+  if (awards.length === 0) { bar.innerHTML = ''; return; }
+
+  // 下一份奖励提示：阶段名 + 需要的水滴数 + 还差多少
+  const th = data.stageThresholds || calcStageThresholds(data.treeTotalDrops || 100);
+  const pending = awards.filter(a => unlocked.indexOf(a.name) < 0);
+  pending.sort((a, b) => (a.stage || 0) - (b.stage || 0));
+  let nextHtml = '';
+  if (pending.length > 0) {
+    const next = pending[0];
+    const need = next.stage ? (th[next.stage - 1] || 0) : 0;
+    const left = Math.max(0, need - (data.waterDrops || 0));
+    const st = STAGES[next.stage] || STAGES[0];
+    const label = next.hidden ? '神秘奖励' : escHTML(next.name || '奖励');
+    nextHtml = '<div class="award-next">🎁 下一份奖励：' + label +
+      '<span class="award-next-meta">' + st.icon + ' ' + st.name + '（' + need + ' 滴）' +
+      (left > 0 ? ' · 还差 ' + left + ' 滴' : ' · 就快解锁了') + '</span></div>';
+  }
+
+  if (unlocked.length === 0) { bar.innerHTML = nextHtml; return; }
   if (awards.length > 0 && unlocked.length >= awards.length) {
     bar.innerHTML = '<div style="text-align:center;padding:8px;color:var(--color-primary);font-weight:600;font-size:13px">🎉 所有奖励已解锁！</div>';
     return;
   }
-  bar.innerHTML = unlocked.map(a => {
+  bar.innerHTML = nextHtml + '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">' + unlocked.map(a => {
     const award = data.awards.find(aw => aw.name === a);
     if (award && award.hidden) return '<span class="award-badge">🎁 神秘奖励</span>';
     return '<span class="award-badge">🎁 ' + a + '</span>';
-  }).join('');
+  }).join('') + '</div>';
 }
 
 /** 更新任务按钮 disabled 状态 */
@@ -5044,6 +5347,8 @@ function bindTaskButtons() {
   $('#btn-rd-swap').onclick = () => swapRandomTask();
   $('#btn-ta-done').onclick = () => completeTalentTask();
   $('#btn-hw-detail').onclick = () => openHomeworkModal();
+  const btnChallenge = $('#btn-challenge-done');
+  if (btnChallenge) btnChallenge.onclick = () => settleWeeklyChallenge();
 }
 
 // ----- 水滴系统 -----
@@ -5051,7 +5356,7 @@ function addWaterDrop(n) {
   const data = Storage.getAll();
   const dt = data.dailyTasks;
 
-  // 满级后继续浇水模式：无天日上限
+  // 满级后继续浇水模式：无每日上限
   if (!data.postMaxMode && dt.waterToday >= DAILY_MAX_DROPS) {
     const msg = data.treeStage >= 5
       ? '🌳⭐ 成长树已满级！今天喝饱了，明天继续加油！'
@@ -5111,7 +5416,7 @@ function addWaterDrop(n) {
   // 幸运日提示
   if (dt.luckyDay && dt.waterToday === actual) {
     Sound.luckyStar();
-    setTimeout(() => showBadgePopup('⭐', '幸运之星', '今天的努力加倍！天完成一项得 2 滴（天天最多 6 滴）'), 500);
+    setTimeout(() => showBadgePopup('⭐', '幸运之星', '今天的努力加倍！每完成一项得 2 滴（每天最多 6 滴）'), 500);
   }
 
   return true;
@@ -5204,7 +5509,7 @@ function openHomeworkModal() {
   const undone = subjects.filter(s => !done.includes(s));
   if (undone.length === 0) { showToast('📚 今天所有学科都完成啦！'); return; }
 
-  let html = '<h2>📖 学科作业打卡</h2><p style="color:var(--text-muted);margin-bottom:12px">点击学科名称完成今日打卡（天科天天 1 滴水）</p>';
+  let html = '<h2>📖 每日打卡</h2><p style="color:var(--text-muted);margin-bottom:12px">点一下类别就算完成，每完成 1 项得 1 颗水滴（每天最多 6 颗）</p>';
   subjects.forEach(sub => {
     const isDone = done.includes(sub);
     html += '<div class="hw-subj-row" data-subj="' + sub + '" style="display:flex;align-items:center;justify-content:space-between;padding:12px;margin:4px 0;border-radius:10px;' +
@@ -5325,7 +5630,7 @@ function showPostMaxPopup() {
       d.treeStage = 5;
       Storage._save();
       Sound.maxLevel();
-      showToast('🌊 成长树继续生长！天日水滴上限已取消', 'success');
+      showToast('🌊 成长树继续生长！每日水滴上限已取消', 'success');
       spawnConfetti(60);
       renderChildUI(d);
       bindTaskButtons();
@@ -5352,6 +5657,8 @@ function resetTree() {
   data.postMaxDrops = 0;
   data.postMaxAwards = [];
   data._postMaxUnlocked = [];
+  // 本周挑战一起归零，重新长树后可以重新掉
+  data.weeklyChallenge = { weekStart: '', task: '', done: false, doneDate: '' };
 
   // 重置今日任务
   const today = new Date().toISOString().slice(0, 10);
@@ -5838,6 +6145,7 @@ addWaterDrop = function (n) {
   if (result !== false) {
     const data = Storage.getAll();
     const justChecked = checkDailyStreak(data);   // 当天满 3 项即时结算连续打卡
+    maybeDropWeeklyChallenge(data);               // 周一/周二做完当天全部任务 → 掉落本周挑战
     if (!data.postMaxMode) {
       checkAwards(data);
     } else {
@@ -6070,6 +6378,7 @@ function openParentDetail(panel) {
     case 'subjects': renderParentSubjects(detail, data); break;
     case 'exercise': renderParentExercise(detail, data); break;
     case 'random':   renderParentRandom(detail, data); break;
+    case 'challenge': renderParentChallenge(detail, data); break;
     case 'style':    renderParentStyle(detail, data); break;
     case 'talent':   renderParentTalent(detail, data); break;
     case 'tree':     renderParentTree(detail, data); break;
@@ -6159,7 +6468,7 @@ function renderParentStyle(detail, data) {
 function renderParentSubjects(detail, data) {
   const selected = new Set(data.subjects || []);
   const custom = data.customSubjects || [];
-  let html = '<h3>📚 打卡类别</h3><p style="color:var(--text-muted);font-size:13px;margin-bottom:10px">点选预设类别；自定义类别可加任意个，孩子的天个习习惯都能单独记水滴</p><div class="chip-row">';
+  let html = '<h3>📚 打卡类别</h3><p style="color:var(--text-muted);font-size:13px;margin-bottom:10px">点选预设类别；自定义类别可加任意个，孩子的每个小习惯都能单独记水滴</p><div class="chip-row">';
   PRESET_SUBJECTS.forEach(sub => {
     html += '<span class="chip' + (selected.has(sub) ? ' selected' : '') + '" data-subj="' + sub + '">' + sub + '</span>';
   });
@@ -6462,6 +6771,94 @@ function renderParentRandom(detail, data) {
 
   $('#btn-pp-rand-save').onclick = () => { showToast('✅ 随机任务设置已生效', 'success'); detail.classList.add('hidden'); };
   $('#btn-pp-rand-back').onclick = () => { detail.classList.add('hidden'); };
+}
+
+function renderParentChallenge(detail, data) {
+  const tasks = data.challengeTasks || [];
+  const wc = data.weeklyChallenge || {};
+  const thisWeek = isChallengeThisWeek(data);
+
+  let html = '<h3>🏆 本周挑战设置</h3>' +
+    '<p style="color:var(--text-muted);font-size:13px;margin-bottom:10px;line-height:1.7">每周一或周二，孩子把当天全部任务做完（或喝满 6 颗水滴）后，会自动掉落 1 个本周挑战。完成后一次性到账 ' +
+    CHALLENGE_REWARD + ' 颗水滴，<b>不占每日 6 颗上限</b>。任务池可以自己加、自己删。</p>';
+
+  // 本周状态
+  if (thisWeek) {
+    html += '<div style="padding:10px 12px;border-radius:10px;background:' + (wc.done ? 'rgba(124,197,118,.14)' : '#FAF5EF') + ';margin-bottom:10px">' +
+      '<div style="font-size:11px;color:var(--text-muted)">本周任务' + (wc.done ? '（已完成 ✅）' : '（进行中）') + '</div>' +
+      '<div style="font-size:14px;font-weight:700;margin-top:3px">' + escHTML(wc.task) + '</div></div>';
+  } else {
+    html += '<div style="padding:10px 12px;border-radius:10px;background:#FAF5EF;margin-bottom:10px">' +
+      '<div style="font-size:13px;color:var(--text-muted)">本周还没有挑战，周一或周二做完当天全部任务后会自动掉落</div></div>';
+  }
+  html += '<button class="btn btn-outline btn-full" id="btn-pp-challenge-drop">🎲 立即掉落一个（测试用，不受星期限制）</button>';
+
+  // 任务池
+  html += '<div style="margin-top:16px;font-size:13px;font-weight:700">挑战任务池（' + tasks.length + ' 个）</div>' +
+    '<div style="margin-top:6px">';
+  if (tasks.length === 0) {
+    html += '<p class="input-hint">任务池是空的，先添加一个，或点下面恢复默认</p>';
+  }
+  tasks.forEach((t, i) => {
+    html += '<div style="display:flex;align-items:center;gap:6px;padding:6px 0;border-bottom:1px solid #FAF5EF">' +
+      '<span style="flex:1;font-size:13px;line-height:1.5">' + escHTML(t) + '</span>' +
+      '<button class="btn btn-xs btn-outline pp-challenge-del" data-i="' + i + '" style="color:var(--color-danger);border-color:var(--color-danger)">删除</button></div>';
+  });
+  html += '</div>' +
+    '<div style="display:flex;gap:6px;margin-top:10px">' +
+    '<input type="text" id="pp-new-challenge" placeholder="如：连续 5 天自己收玩具" maxlength="30" style="flex:1">' +
+    '<button class="btn btn-sm btn-outline" id="btn-pp-add-challenge">添加</button></div>' +
+    '<p class="input-hint" id="pp-challenge-err"></p>' +
+    '<button class="btn btn-outline btn-full" style="margin-top:6px" id="btn-pp-restore-challenge">↩ 恢复默认 10 个</button>' +
+    '<button class="btn btn-outline btn-full" style="margin-top:4px" id="btn-pp-challenge-back">← 返回菜单</button>';
+
+  detail.innerHTML = html;
+
+  detail.querySelectorAll('.pp-challenge-del').forEach(btn => {
+    btn.onclick = () => {
+      const i = parseInt(btn.dataset.i, 10);
+      const list = (Storage.getAll().challengeTasks || []).slice();
+      list.splice(i, 1);
+      Storage.update({ challengeTasks: list });
+      showToast('已删除', 'success');
+      renderParentChallenge(detail, Storage.getAll());
+    };
+  });
+
+  detail.querySelector('#btn-pp-add-challenge').onclick = () => {
+    const inp = detail.querySelector('#pp-new-challenge');
+    const text = inp.value.trim();
+    const err = detail.querySelector('#pp-challenge-err');
+    if (!text) { err.textContent = '先写一个任务内容'; return; }
+    const list = (Storage.getAll().challengeTasks || []).slice();
+    if (list.indexOf(text) >= 0) { err.textContent = '这个任务已经有了'; return; }
+    if (list.length >= 30) { err.textContent = '最多 30 个，先删几个'; return; }
+    list.push(text);
+    Storage.update({ challengeTasks: list });
+    showToast('✅ 已添加', 'success');
+    renderParentChallenge(detail, Storage.getAll());
+  };
+
+  detail.querySelector('#btn-pp-restore-challenge').onclick = () => {
+    Storage.update({ challengeTasks: CHALLENGE_DEFAULT_TASKS.slice() });
+    showToast('↩ 已恢复默认 10 个', 'success');
+    renderParentChallenge(detail, Storage.getAll());
+  };
+
+  detail.querySelector('#btn-pp-challenge-drop').onclick = () => {
+    const d = Storage.getAll();
+    if ((d.challengeTasks || []).length === 0) { showToast('任务池是空的，先添加', 'warning'); return; }
+    if (isChallengeThisWeek(d) && d.weeklyChallenge.done) {
+      showToast('本周挑战已经完成了，下周再抽', 'warning');
+      return;
+    }
+    // 允许重新抽：先清空本周记录再掉落
+    Storage.update({ weeklyChallenge: { weekStart: '', task: '', done: false, doneDate: '' } });
+    maybeDropWeeklyChallenge(Storage.getAll(), true);
+    renderParentChallenge(detail, Storage.getAll());
+  };
+
+  detail.querySelector('#btn-pp-challenge-back').onclick = () => detail.classList.add('hidden');
 }
 
 function renderParentTalent(detail, data) {
@@ -7002,7 +7399,7 @@ function showDevPanel() {
         d.dailyTasks.luckyDay = true;
         Storage._save();
         refreshAfterDevAction();
-        showBadgePopup('⭐', '幸运之星', '今天的努力加倍！天完成一项得 2 滴（天天最多 6 滴）');
+        showBadgePopup('⭐', '幸运之星', '今天的努力加倍！每完成一项得 2 滴（每天最多 6 滴）');
         break;
       }
       case 'reset-tasks': {
@@ -7092,9 +7489,9 @@ $('#btn-welcome-start')?.addEventListener('click', () => {
 const ABOUT_TABS = [
   { title: '📖 使用说明', html:
     '<div class="about-text">' +
-      '<p>👦 孩子天天完成<strong>学科作业、运动、随机任务和特长任务</strong>，获得水滴。</p>' +
+      '<p>👦 孩子每天完成<strong>每日打卡、运动、随机任务和特长任务</strong>，获得水滴。</p>' +
       '<p>💧 水滴浇灌成长树，树成长到不同阶段可解锁家长预设的奖励。</p>' +
-      '<p>📊 天天最多获得 <strong>6 滴</strong>水滴（满级后选择继续浇水则无上限）。</p>' +
+      '<p>📊 每天最多获得 <strong>6 滴</strong>水滴（满级后选择继续浇水则无上限）。</p>' +
       '<p>🔒 家长点击右上角🔒可进入管理面板，设置任务和奖励。</p>' +
       '<p style="margin-bottom:4px">📲 <strong>添加到手机桌面（PWA 安装）</strong></p>' +
       '<p style="font-size:12px;color:var(--text-muted);margin-bottom:8px">安装后像 App 一样使用，桌面图标直达，支持离线打开</p>' +
