@@ -2583,7 +2583,7 @@ input:focus {
 
   <script>
 /* ==============================================
-   习习惯浇水打卡 PWA — 核心逻辑
+   好习惯浇水打卡 PWA — 核心逻辑
    Session 1: 状态机 + 数据层 + 激活码完整实现
    ============================================== */
 
@@ -3484,7 +3484,7 @@ const STYLE_QUIZ = [
     q: '让他开始写作业，通常是什么样？',
     opts: [
       { s: 'fire',  t: '先动一会儿才坐得住，坐下了也总想起来' },
-      { s: 'earth', t: '按自己的顺序把书本摆习，再开始写' },
+      { s: 'earth', t: '按自己的顺序把书本摆好，再开始写' },
       { s: 'air',   t: '一边写一边问问题，或者换着科目做' },
       { s: 'water', t: '要你先陪一会儿、说说话才进入状态' },
     ],
@@ -4083,11 +4083,11 @@ DOM.btnPrev.addEventListener('click', setupPrev);
 
 // ----- 随机任务池 -----
 const RANDOM_TASK_POOL = {
-  家务: ['扫地（客厅）', '拖地（厨房）', '收拾垃圾桶', '餐后擦桌子', '叠衣服', '整理自己书桌', '帮家人盛饭', '整理自己的书包', '清洗自己的水杯', '睡前把第二天要穿的衣服准备习',
-    '给家里的绿植浇水', '把垃圾袋拿到门口', '整理鞋柜', '晾习自己的衣服', '收习自己的衣服叠进柜子', '擦干净玄关柜', '饭后帮忙收碗筷', '收拾沙发上的杂物', '清空扫地机器人尘盒', '周末擦一次窗台'],
+  家务: ['扫地（客厅）', '拖地（厨房）', '收拾垃圾桶', '餐后擦桌子', '叠衣服', '整理自己书桌', '帮家人盛饭', '整理自己的书包', '清洗自己的水杯', '睡前把第二天要穿的衣服准备好',
+    '给家里的绿植浇水', '把垃圾袋拿到门口', '整理鞋柜', '晾好自己的衣服', '收好自己的衣服叠进柜子', '擦干净玄关柜', '饭后帮忙收碗筷', '收拾沙发上的杂物', '清空扫地机器人尘盒', '周末擦一次窗台'],
   探索: ['去户外找一个不认识的植物或昆虫并查名字', '用手机拍一张今天最美的照片', '观察天空的云并画下来', '找一片最喜欢的叶子做成书签', '预习明天要学的一篇课文并提一个问题', '找一个课本外的新成语并查意思', '观察今晚的月亮并画出它的形状'],
   创造: ['用家里的废旧物品做一个小玩具', '画一幅画送给家人', '用乐高/积木搭一个作品', '用彩纸设计一张新学期课表', '画一幅新学期第一天的画', '给课本包一个漂亮的书皮'],
-  社交: ['给亲人打一个问候电话', '教爸爸/妈妈一个技能', '对家人说一句真心赞美', '和家人分享一件今天开心的事', '和邻居小朋友分享零食', '给一位同学讲一个假期里的趣事', '和同学约定一件明天一起做的事', '主动向老师或同学微笑问习'],
+  社交: ['给亲人打一个问候电话', '教爸爸/妈妈一个技能', '对家人说一句真心赞美', '和家人分享一件今天开心的事', '和邻居小朋友分享零食', '给一位同学讲一个假期里的趣事', '和同学约定一件明天一起做的事', '主动向老师或同学微笑问好'],
 };
 
 /** 计算某类别的有效任务池：默认 + 自定义 − 已删除（抽取与展示共用） */
@@ -4126,13 +4126,13 @@ function pickRandomExercise(data) {
 
 // ============================================
 // 四种成长风格（基于儿童气质研究的分类，不是星座）
-// 火=高活动量/高强度；土=高规律性/高坚持；风=高习奇/易分散；水=高敏感/慢热
+// 火=高活动量/高强度；土=高规律性/高坚持；风=好奇/易分散；水=高敏感/慢热
 // ============================================
 const STYLE_PROFILES = {
   fire: {
     key: 'fire', icon: '🔥', name: '火·行动派', short: '火',
     tagline: '精力足、动作快、要马上看到结果',
-    traits: ['坐不住，喜欢先动起来', '习胜，怕输', '热情来得快', '长时间静坐最难受'],
+    traits: ['坐不住，喜欢先动起来', '好胜，怕输', '热情来得快', '长时间静坐最难受'],
     doTips: ['先动后静：先跳 2 分钟再写作业', '把任务切成 5 分钟一段', '给即时反馈，别攒到最后'],
     avoid: ['“你怎么就是坐不住”', '“你看人家多安静”'],
     tasks: [
@@ -4142,22 +4142,26 @@ const STYLE_PROFILES = {
     ],
     praises: {
       done: [
-        '你刚才一口气做完了，中间一次都没停。这种“不歇气”的劲儿，比做多少个更值钱。',
-        '你选了先做最难的那一项，而不是先挑简单的。这个顺序是你自己定的，我服。',
-        '计时器响之前你就收尾了。你把时间管住了，不是时间管你。',
+        '你说开始就开始，没跟自己讨价还价。这一步最难，你做到了。',
+        '你把最难的那项放在最前面，一口气啃下来了。这个排序是你自己定的。',
+        '计时器还没响你就收尾了。你管住了时间，不是时间管你。',
+        '你做完还回头看了一眼有没有漏。快的人肯回头看，才快得住。',
       ],
       persist: [
-        '第三遍你还是重来了，没有摔东西。这股不服输，用对地方很厉害。',
-        '你说“我再试一次”，然后就真的试了。这句话比“我很棒”有力多了。',
-        '今天你只做了一半就想跑，但你还是回来做完了。回来这一步最难。',
+        '第三遍你还是重来了，没有摔东西。这股劲用对地方很厉害。',
+        '你说“我再试一次”，然后真的试了。这句话比“我很棒”有分量。',
+        '今天你只做了一半就想跑，后来又回来做完了。回来那一步最难。',
+        '你输了那一局，还接着玩了第二局。输完还能接着玩，才是真喜欢。',
       ],
       setback: [
-        '今天没做完，不是你不行，是这个任务对现在的你有点长。明天切成两段，你来选先做哪段。',
-        '输了会不高兴，说明你在乎。在乎是习事，我们下次把“在乎”用在练习上。',
+        '今天没做完，不是你不行的证据，是这个任务对现在的你有点长。明天切成两段，你先挑一段。',
+        '你气得把笔放下了。生气可以，放下笔也行，休息两分钟我们再回来，我来计时。',
+        '输了会不高兴，说明你在乎。我们把“在乎”用在练习上，比用在生气上划算。',
       ],
       streak: [
-        '连续几天了。你不是靠心情习才做的，是靠到点就开始。',
-        '这周你有两天状态一般，但还是完成了。稳定比爆发更难。',
+        '连着几天了。你不是靠心情好才做的，是靠到点就开始。',
+        '这周你有两天状态一般，但还是完成了。稳定比爆发难。',
+        '你把“坚持”做成了动作：坐下、开始、做完。不用靠意志力。',
       ],
     },
   },
@@ -4168,35 +4172,39 @@ const STYLE_PROFILES = {
     doTips: ['固定时间、固定地点做同一件事', '用清单打钩，让他自己勾', '变化提前说一声，别突然改'],
     avoid: ['“你怎么这么死板”', '“快点，别磨蹭”'],
     tasks: [
-      '按明天的课表整理书包', '把明天要穿的衣服摆习', '擦干净餐桌',
+      '按明天的课表整理书包', '把明天要穿的衣服摆好', '擦干净餐桌',
       '给绿植浇水', '把门口的鞋摆正', '清点文具，看看还缺什么',
       '把书桌抽屉归位', '记录今天花了多少钱',
     ],
     praises: {
       done: [
-        '你把书包按课表放习了。明早不用翻找，这一步至少省了你五分钟。',
-        '你把铅笔削习、橡皮放回格子。你把“找东西”这件事提前解决了。',
-        '今天你按顺序一项项做完，没有跳。顺序让你省力。',
+        '书包按课表放好了。明早不用翻找，这一步至少省你五分钟。',
+        '铅笔削好、橡皮回格子。你把“找东西”这件事提前解决了。',
+        '今天你按顺序一项项做完，没有跳。顺序让你省力气。',
+        '你把桌面清到只剩要用的东西。清爽的桌面自己会帮你专注。',
       ],
       persist: [
         '这件事你做了十几天，一天没落。习惯就是这样长出来的。',
-        '你今天不想做，但还是按流程走完了。流程替你做了一半的决定。',
-        '你发现自己漏了一项，回头补上了。能自己检查，是很厉害的能力。',
+        '你今天不想做，还是按流程走完了。流程替你做了半个决定。',
+        '你发现漏了一项，回头补上了。能自己检查，是硬本事。',
+        '你把大任务拆成三小步，一次只做一步。会拆的人不慌。',
       ],
       setback: [
         '今天断了没关系。明天从最小的一步开始——把书拿出来放桌上，就算开始。',
-        '计划变了你会不舒服，这很正常。我们留一格“机动时间”给意外。',
+        '计划被临时改掉，你不舒服很正常。我们给日程留一格“机动时间”。',
+        '东西又找不到了？把常丢的那三样固定一个家，明天看一眼就知道在哪。',
       ],
       streak: [
         '连续几天了，你的节奏已经稳了。稳的人走得远。',
         '你不需要天天都很有劲，你只需要天天回到位置上。',
+        '打卡对你已经不是“任务”，是“到点就做”。这就叫自动化。',
       ],
     },
   },
   air: {
-    key: 'air', icon: '🍃', name: '风·习奇派', short: '风',
+    key: 'air', icon: '🍃', name: '风·好奇派', short: '风',
     tagline: '点子多、爱问为什么、容易被新东西带走',
-    traits: ['习奇心强，问题多', '三分钟热度', '喜欢新鲜和变化', '不喜欢重复'],
+    traits: ['好奇心强，问题多', '三分钟热度', '喜欢新鲜和变化', '不喜欢重复'],
     doTips: ['同一件事换着花样做', '让他自己选顺序和方式', '把“坚持”拆成“回来”'],
     avoid: ['“你怎么又半途而废”', '“别问那么多，快写”'],
     tasks: [
@@ -4206,22 +4214,26 @@ const STYLE_PROFILES = {
     ],
     praises: {
       done: [
-        '你今天问的那个“为什么”，我都没想过。我们一起查到答案，这个过程比答案有意思。',
-        '你换了个新方法做这道题，虽然慢一点，但路是你自己找的。',
+        '你今天问的那个“为什么”，我都没想过。一起查答案的过程，比答案有意思。',
+        '你换了个新方法做这道题，慢一点，但路是你自己找的。',
         '你给这件事编了个故事，一下就记住了。会想办法的人不用死记。',
+        '你把两件不相干的事连起来了。这个联想很值钱。',
       ],
       persist: [
-        '你中间跑去做别的了，后来又回来了。能回来，就是一种坚持。',
-        '你今天只做了十分钟，但那是你自己坐下来的十分钟。',
-        '你把任务改简单了一点，然后完成了。会调整难度也是本事。',
+        '你中间跑去做别的了，后来又回来了。能回来就是一种坚持。',
+        '你今天只做了十分钟，但那十分钟是你自己坐下来的。',
+        '你把任务改简单了一点，然后完成了。会调难度也是本事。',
+        '这次没成，你换了个思路又试了一遍。换路走，比原地站着强。',
       ],
       setback: [
-        '三分钟热度不是缺点，是发动机。我们只要给它装个方向盘：明天你想先做哪个？',
-        '今天没做完——是这个任务不够有意思，还是太难？你来选，我们一起改。',
+        '三分钟热度不是缺点，是发动机。我们给它装个方向盘：明天先做哪个，你定。',
+        '今天没做完——是任务不够有意思，还是太难？你选一个，我们一起改。',
+        '你说“这个太无聊了”。那我们把规则改一条，让它有点挑战。',
       ],
       streak: [
         '连续几天了。你换了不同做法，但天天都在。变化里也有稳定。',
-        '你把无聊的事玩出了花样，这是你的天赋。',
+        '你把无聊的事玩出了花样，这是你的天赋，别弄丢。',
+        '今天你换了新花样，明天还可以再换。只要人还在，形式随便换。',
       ],
     },
   },
@@ -4230,7 +4242,7 @@ const STYLE_PROFILES = {
     tagline: '心思细、慢热、情绪来得深',
     traits: ['很在意别人怎么看自己', '慢热，需要预热', '情绪影响状态', '共情能力强'],
     doTips: ['先接情绪，再谈事情', '一对一，别当着人比较', '给足预告和缓冲时间'],
-    avoid: ['“这有什么习哭的”', '“你看弟弟都比你强”'],
+    avoid: ['“这有什么好哭的”', '“你看弟弟都比你强”'],
     tasks: [
       '说出今天一件开心和一件不开心的事', '抱家人 10 秒', '画一幅今天的心情',
       '睡前和家人聊 3 分钟', '给朋友写一句想说的话', '照顾一次宠物或植物',
@@ -4238,22 +4250,26 @@ const STYLE_PROFILES = {
     ],
     praises: {
       done: [
-        '你今天有点不想做，但还是跟我说了，然后做完了。谢谢你告诉我你的感觉。',
-        '你帮家人把水杯放习了。你注意到别人需要什么，这个能力很珍贵。',
+        '你今天有点不想做，还是跟我说了，然后做完了。谢谢你告诉我你的感觉。',
+        '你帮家人把水杯放好了。你注意到别人需要什么，这个能力很珍贵。',
         '你那幅画，我看到你把难过画成了蓝色。能说出来，就不会压在心里。',
+        '你今天做得比昨天慢，但你做完了。慢也到得了。',
       ],
       persist: [
         '你慢一点没关系，你还是走到了。我就在旁边。',
         '你今天只做了一点点，但你没有躲开它。',
-        '你说“我怕做不习”，然后还是试了。带着害怕去做，比不怕更难。',
+        '你说“我怕做不好”，然后还是试了。带着害怕去做，比不怕更难。',
+        '你哭了，哭完还是把作业拿出来。眼泪不影响你往前走。',
       ],
       setback: [
-        '今天没做成，你有点难过。我们先抱一下，等舒服一点再说下一步，习不习？',
+        '今天没做成，你有点难过。我们先抱一下，等舒服一点再说下一步，好不好？',
         '被说一句你就很在意，说明你心很细。我们练一句：“我听到了，我下次注意。”',
+        '不想说就先不说，我在这儿。想说的时候我随时听。',
       ],
       streak: [
         '连续几天了。你不是被催着做的，是你自己记住了。',
         '这几天你情绪有高有低，但天天都来打了卡。这就是靠得住。',
+        '你开始会说“我现在有点烦，等一下再做”。这句话很了不起。',
       ],
     },
   },
@@ -5352,6 +5368,56 @@ function bindTaskButtons() {
 }
 
 // ----- 水滴系统 -----
+// 四类孩子的鼓励语（夸过程/方法/选择，不夸天赋），完成任务时随机说一句
+const STYLE_CHEERS = {
+  fire: [
+    '说干就干，这一滴是你自己挣的',
+    '先做三分钟也算开始，你已经赢了一半',
+    '冲劲不用一直满格，能重新启动就很厉害',
+    '今天你选了先做难的，这很勇',
+    '停下来休息也是策略，不是放弃',
+  ],
+  earth: [
+    '按顺序做完一件，比什么都可靠',
+    '你把计划走完了，树就有水喝',
+    '稳稳的一天，也是厉害的一天',
+    '清单划掉一行，就是实打实的进度',
+    '不着急，你的节奏一直很准',
+  ],
+  air: [
+    '你又多知道了一件事，树也长了一点',
+    '问出来的答案，最记得住',
+    '敢换新办法试试，就已经在长大',
+    '好奇是本事，不是分心',
+    '今天你想到了别人没想到的做法',
+  ],
+  water: [
+    '愿意说出来，本身就很勇敢',
+    '照顾好自己的心情，也算完成任务',
+    '慢慢来，你的节奏也算数',
+    '难过的时候还坚持了一下，这份力气很珍贵',
+    '你对自己温柔，也能对别人温柔',
+  ],
+};
+
+function pickStyleCheer(d) {
+  const pool = STYLE_CHEERS[(d && d.childStyle)] || STYLE_CHEERS.earth;
+  return pool[Math.floor(Math.random() * pool.length)];
+}
+
+// 在树上弹一条短提示（复用树洞气泡样式，2.4 秒自动消失）
+function showWaterBubble(text) {
+  const tree = DOM.treeCanvas;
+  if (!tree) return;
+  const old = tree.querySelectorAll('.water-bubble');
+  old.forEach(el => el.remove());
+  const bubble = document.createElement('div');
+  bubble.className = 'tree-quote-bubble water-bubble';
+  bubble.textContent = text;
+  tree.appendChild(bubble);
+  setTimeout(() => { if (bubble.parentNode) bubble.remove(); }, 2400);
+}
+
 function addWaterDrop(n) {
   const data = Storage.getAll();
   const dt = data.dailyTasks;
@@ -5407,6 +5473,11 @@ function addWaterDrop(n) {
         setTimeout(() => showPostMaxPopup(), 800);
       }
     }
+  }
+
+  // 每完成一项给一句文字反馈：告诉孩子这滴水落在哪儿（升级时让位给升级提示）
+  if (!(data.treeStage > prevStage)) {
+    setTimeout(() => showWaterBubble('💧 +' + actual + ' 滴 · ' + pickStyleCheer(data)), 350);
   }
 
   if (!data.postMaxMode && dt.waterToday >= DAILY_MAX_DROPS) {
@@ -5577,9 +5648,9 @@ function checkAwards(data) {
 
 // ----- 徽章系统 -----
 const BADGE_LIST = [
-  { id: 'streak7', icon: '🔥', name: '坚持之星', cond: d => d.stats.streakDays >= 7, text: '连续 7 天打卡，你已经养成了坚持的习习惯！' },
-  { id: 'all_hw', icon: '📚', name: '学霸徽章', cond: d => d.dailyTasks.homeworkDone.length >= (d.subjects || []).length && d.subjects.length > 0, text: '单日完成全部学科，知识的大树靠天一天浇灌！' },
-  { id: 'lucky', icon: '🍀', name: '幸运之星', cond: d => d.dailyTasks.luckyDay, text: '今天运气真习！获得意外的幸运徽章！' },
+  { id: 'streak7', icon: '🔥', name: '坚持之星', cond: d => d.stats.streakDays >= 7, text: '连续 7 天打卡，你已经养成了坚持的好习惯！' },
+  { id: 'all_hw', icon: '📚', name: '学霸徽章', cond: d => d.dailyTasks.homeworkDone.length >= (d.subjects || []).length && d.subjects.length > 0, text: '单日完成全部学科，知识的大树靠每一天浇灌！' },
+  { id: 'lucky', icon: '🍀', name: '幸运之星', cond: d => d.dailyTasks.luckyDay, text: '今天运气真好！获得意外的幸运徽章！' },
   { id: 'max_tree', icon: '🌳', name: '园丁勋章', cond: d => d.treeStage >= 5, text: '成长树达到满级！这个学期，你没有辜负自己！' },
   { id: 'exercise3', icon: '💪', name: '运动达人', cond: d => (d.stats._exerciseStreak || 0) >= 3, text: '连续 3 天完成运动任务，汗水不会骗人！' },
   { id: 'all_task', icon: '🎯', name: '任务大师', cond: d => {
@@ -5785,7 +5856,7 @@ const TREE_QUOTES = [
   '你比昨天更棒了，真的！',
   '坚持不是不累，而是累了还在继续。',
   '小树苗也要喝水才能长大，你也是哦～',
-  '天一个认真完成的任务，都会开花结果。',
+  '每一天认真完成的任务，都会开花结果。',
   '爸爸妈妈为你感到骄傲。',
   '你已经不是学期刚开始的那个自己了。',
   '继续浇水，奇迹就在路上。',
@@ -5793,15 +5864,30 @@ const TREE_QUOTES = [
   '今天的努力，会在明天悄悄回报你。',
 ];
 
-const TREE_COOLDOWN = 60000; // 60 秒冷却
+const TREE_COOLDOWN = 700; // 0.7 秒轻冷却：点树随时有反馈（原 60 秒太死）
 let _treeClickLocked = false;
+
+// 连点太狠就累了：连续 5 下 → 安静歇 30 秒，不弹字、不响应
+const TREE_REST_AFTER = 5;
+const TREE_REST_MS = 30000;
+const TREE_TAP_GAP = 5000; // 两下间隔超过 5 秒就不算连击
+let _tapRun = 0;
+let _tapLastAt = 0;
+let _tapRestUntil = 0;
+
+function treeIsResting() { return Date.now() < _tapRestUntil; }
 
 function setupTreeInteraction() {
   const canvas = DOM.treeCanvas;
   if (!canvas) return;
+  // 每次渲染都会调用本函数；不拦一下会重复绑定，一次点击触发两三种特效叠在一起
+  if (canvas.dataset.treeBound) { canvas.style.cursor = 'pointer'; return; }
+  canvas.dataset.treeBound = '1';
   canvas.style.cursor = 'pointer';
   canvas.addEventListener('click', (e) => {
     if (_treeClickLocked) return;
+    // 休息中：完全不响应
+    if (treeIsResting()) return;
     _treeClickLocked = true;
     setTimeout(() => { _treeClickLocked = false; }, TREE_COOLDOWN);
 
@@ -5819,11 +5905,22 @@ function setupTreeInteraction() {
       spawnMiniStars(e);
     }
 
+    // 连击计数：5 下就去歇着（安静 30 秒，不提示）
+    const now = Date.now();
+    if (now - _tapLastAt > TREE_TAP_GAP) _tapRun = 0;
+    _tapLastAt = now;
+    _tapRun += 1;
+
     // 随机三种互动
     const r = Math.floor(Math.random() * 3);
     if (r === 0) treeGlowEffect();
     else if (r === 1) treeLeafFall();
     else treeHoleQuote();
+
+    if (_tapRun >= TREE_REST_AFTER) {
+      _tapRun = 0;
+      _tapRestUntil = now + TREE_REST_MS;
+    }
   });
 }
 
@@ -6007,8 +6104,8 @@ function treeHoleQuote() {
       '海浪天天冲刷沙滩，就像努力天天打磨自己。',
       '椰子要经历风吹日晒才能成熟，你也一样。',
       '潮起潮落是常态，坚持才是永恒的海岛。',
-      '天一棵椰子树，都曾经是一颗漂洋过海的种子。',
-      '阳光、沙滩、海浪——最习的努力，是享受过程。',
+      '每一棵椰子树，都曾经是一颗漂洋过海的种子。',
+      '阳光、沙滩、海浪——最好的努力，是享受过程。',
     ];
     const quote = islandQuotes[Math.floor(Math.random() * islandQuotes.length)];
 
@@ -7267,7 +7364,7 @@ function showDevPanel() {
   const data = Storage.getAll();
   const overlay = document.createElement('div');
   overlay.id = 'dev-panel-overlay';
-  overlay.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.55);z-index:2000;display:flex;align-items:center;justify-content:center;padding:16px;overflow-y:auto';
+  overlay.style.cssText = 'position:fixed;inset:0;background:rgba(10,15,30,0.16);z-index:2000;display:flex;align-items:flex-end;justify-content:center;padding:8px';
   overlay.onclick = (e) => { if (e.target === overlay) overlay.remove(); };
 
   const jsonStr = JSON.stringify(data, null, 2).replace(/</g, '\\u003c');
@@ -7275,12 +7372,16 @@ function showDevPanel() {
   const currentDrops = data.waterDrops || 0;
 
   overlay.innerHTML =
-    '<div class="dev-panel" style="background:var(--card-bg);border-radius:16px;padding:20px;max-width:440px;width:100%;max-height:90vh;overflow-y:auto;box-shadow:0 8px 48px rgba(0,0,0,0.3);font-size:13px;position:relative" onclick="event.stopPropagation()">' +
+    '<div class="dev-panel" style="background:var(--card-bg);border-radius:18px 18px 12px 12px;padding:14px 18px 18px;max-width:460px;width:100%;max-height:52vh;overflow-y:auto;box-shadow:0 -6px 40px rgba(0,0,0,0.22);font-size:13px;position:relative" onclick="event.stopPropagation()">' +
       // 头部
-      '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;padding-bottom:10px;border-bottom:2px solid #FFD700">' +
-        '<span style="background:#FFF3CD;color:#856404;padding:4px 12px;border-radius:6px;font-weight:700;font-size:12px">🧪 开发者测试面板 - 仅用于调试</span>' +
-        '<button id="dev-close" style="background:none;border:none;font-size:22px;cursor:pointer;line-height:1;padding:0 4px">✕</button>' +
+      '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;padding-bottom:8px;border-bottom:2px solid #FFD700;position:sticky;top:-14px;background:var(--card-bg);z-index:2;padding-top:4px">' +
+        '<span style="background:#FFF3CD;color:#856404;padding:4px 12px;border-radius:6px;font-weight:700;font-size:12px">🧪 开发者面板</span>' +
+        '<span style="display:flex;align-items:center;gap:2px">' +
+          '<button id="dev-collapse" style="background:none;border:none;font-size:13px;cursor:pointer;padding:2px 6px;color:var(--text-muted)">收起 ▾</button>' +
+          '<button id="dev-close" style="background:none;border:none;font-size:22px;cursor:pointer;line-height:1;padding:0 4px">✕</button>' +
+        '</span>' +
       '</div>' +
+      '<div id="dev-panel-body">' +
 
       // 1. 水滴滑块
       '<div style="margin-bottom:14px"><label style="font-weight:700;display:block;margin-bottom:4px">💧 水滴数：<span id="dev-drop-val">' + currentDrops + '</span> / ' + totalDrops + '</label>' +
@@ -7291,13 +7392,23 @@ function showDevPanel() {
         '<button class="btn btn-xs btn-outline dev-btn" data-act="drops-max">拉满</button>' +
       '</div></div>' +
 
-      // 2. 跳转阶段
-      '<div style="margin-bottom:14px"><label style="font-weight:700;display:block;margin-bottom:4px">🌳 跳转阶段（0-5）</label>' +
+      // 2. 跳转阶段：六个阶段一键直达
+      '<div style="margin-bottom:14px"><label style="font-weight:700;display:block;margin-bottom:4px">🌳 跳转阶段</label>' +
+      '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px">' +
+        STAGES.map(function (st, i) {
+          return '<button class="btn btn-xs dev-btn ' + (data.treeStage === i ? 'btn-primary' : 'btn-outline') +
+            '" data-act="stage-jump" data-stage="' + i + '" style="font-size:12px">' + st.icon + ' ' + st.name + '</button>';
+        }).join('') +
+      '</div>' +
+      '<div style="font-size:11px;color:var(--text-muted);margin-top:4px">点一下就切过去，水滴自动对齐该阶段起点。当前：<span id="dev-stage-cur">' + STAGES[data.treeStage].icon + ' ' + STAGES[data.treeStage].name + '</span></div></div>' +
+      // 2.5 更换小树风格
+      '<div style="margin-bottom:14px"><label style="font-weight:700;display:block;margin-bottom:4px">🎨 更换小树风格</label>' +
       '<div style="display:flex;gap:6px">' +
-        '<input type="number" id="dev-stage-inp" min="0" max="5" value="' + data.treeStage + '" style="width:60px;text-align:center;min-height:32px;font-size:14px">' +
-        '<button class="btn btn-xs btn-primary dev-btn" data-act="stage-jump">跳转</button>' +
-        '<span style="font-size:11px;color:var(--text-muted);line-height:32px">当前：' + STAGES[data.treeStage].icon + ' ' + STAGES[data.treeStage].name + '</span>' +
-      '</div></div>' +
+        [['girl', '🌸', '樱花'], ['boy', '⚡', '赛博'], ['island', '🌴', '椰子']].map(function (t) {
+          return '<button class="btn btn-xs dev-btn ' + (data.treeType === t[0] ? 'btn-primary' : 'btn-outline') + '" data-act="set-type" data-type="' + t[0] + '">' + t[1] + ' ' + t[2] + '</button>';
+        }).join('') +
+      '</div>' +
+      '<div style="font-size:11px;color:var(--text-muted);margin-top:4px">当前：' + (data.treeType === 'island' ? '🌴 海岛椰子树' : data.treeType === 'boy' ? '⚡ 赛博科技树' : '🌸 浪漫樱花树') + '，切换即时生效，水滴和阶段不变</div></div>' +
 
       // 3. 操作按钮组
       '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:14px">' +
@@ -7315,12 +7426,22 @@ function showDevPanel() {
 
       // 底部关闭
       '<button class="btn btn-outline btn-full dev-btn" data-act="close" style="margin-top:8px">关闭面板</button>' +
+      '</div>' +
     '</div>';
 
   document.body.appendChild(overlay);
 
   // 关闭按钮
   $('#dev-close').onclick = () => overlay.remove();
+
+  // 收起/展开：收起后只留标题条，方便直接看树
+  let collapsed = false;
+  $('#dev-collapse').onclick = () => {
+    collapsed = !collapsed;
+    $('#dev-panel-body').style.display = collapsed ? 'none' : '';
+    $('#dev-collapse').textContent = collapsed ? '展开 ▴' : '收起 ▾';
+    overlay.style.background = collapsed ? 'transparent' : 'rgba(10,15,30,0.16)';
+  };
 
   // 滑块实时显示
   $('#dev-drops-slider').oninput = () => {
@@ -7358,22 +7479,53 @@ function showDevPanel() {
       case 'drops-max': {
         d.waterDrops = d.treeTotalDrops;
         d.treeStage = 5;
+        // 拉满时退出「满级继续浇水」，否则界面只显示树高、不显示满级树
+        d.postMaxMode = false;
+        d.postMaxDrops = 0;
         Storage._save();
         refreshAfterDevAction();
         break;
       }
       case 'stage-jump': {
-        const stage = parseInt($('#dev-stage-inp').value) || 0;
+        const stage = parseInt(btn.dataset.stage, 10) || 0;
         const s = Math.max(0, Math.min(5, stage));
         // 设水滴到该阶段起始值
         const thresholds = d.stageThresholds || [10, 25, 45, 70, 100];
         d.waterDrops = s > 0 ? thresholds[s - 1] : 0;
         d.treeStage = s;
+        // 关键：必须先退出满级继续模式，否则成熟树永远按第 5 级渲染，跳不回幼苗
+        d.postMaxMode = false;
+        d.postMaxDrops = 0;
+        d._postMaxUnlocked = [];
         Storage._save();
         refreshAfterDevAction();
+        const cur = $('#dev-stage-cur');
+        if (cur) cur.textContent = STAGES[s].icon + ' ' + STAGES[s].name;
+        // 按钮高亮跟着走
+        overlay.querySelectorAll('[data-act="stage-jump"]').forEach((b) => {
+          const on = parseInt(b.dataset.stage, 10) === s;
+          b.classList.toggle('btn-primary', on);
+          b.classList.toggle('btn-outline', !on);
+        });
+        showToast(STAGES[s].icon + ' 已跳转到「' + STAGES[s].name + '」', 'success');
         break;
       }
-      case 'new-day': {
+      case 'set-type': {
+        const t = btn.dataset.type;
+        if (t !== 'girl' && t !== 'boy' && t !== 'island') break;
+        d.treeType = t;
+        Storage._save();
+        document.body.classList.remove('tree-girl', 'tree-boy', 'tree-island');
+        document.body.classList.add('tree-' + t);
+        refreshAfterDevAction();
+        overlay.querySelectorAll('[data-act="set-type"]').forEach((b) => {
+          const on = b.dataset.type === t;
+          b.classList.toggle('btn-primary', on);
+          b.classList.toggle('btn-outline', !on);
+        });
+        showToast('🎨 已换成' + (t === 'island' ? '海岛椰子树' : t === 'boy' ? '赛博科技树' : '浪漫樱花树'), 'success');
+        break;
+      }      case 'new-day': {
         const today = new Date().toISOString().slice(0, 10);
         d.dailyTasks = {
           date: '', // 强制重置
