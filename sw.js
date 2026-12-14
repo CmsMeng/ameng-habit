@@ -1,6 +1,6 @@
-/* 每天浇浇水 — service worker，构建于 202612142103 */
-const CACHE = 'habit-tree-202612142103';
-const ASSETS = ['./', './index.html', './manifest.json', './icon-512.png', './assets/logo-badge.png', './assets/w_b0.jpg', './assets/w_b1.jpg', './assets/w_b2.jpg', './assets/w_b3.jpg', './assets/w_b4.jpg', './assets/w_b5.jpg', './assets/w_g0.jpg', './assets/w_g1.jpg', './assets/w_g2.jpg', './assets/w_g3.jpg', './assets/w_g4.jpg', './assets/w_g5.jpg', './assets/w_i0.jpg', './assets/w_i1.jpg', './assets/w_i2.jpg', './assets/w_i3.jpg', './assets/w_i4.jpg', './assets/w_i5.jpg'];
+/* 每天浇浇水 — service worker，构建于 202612142116 */
+const CACHE = 'habit-tree-202612142116';
+const ASSETS = ['./', './index.html', './manifest.json', './assets/icon-180.png', './assets/icon-192.png', './assets/icon-512.png', './assets/icon-96.png', './assets/icon-maskable-192.png', './assets/icon-maskable-512.png', './assets/logo-badge.png', './assets/w_b0.jpg', './assets/w_b1.jpg', './assets/w_b2.jpg', './assets/w_b3.jpg', './assets/w_b4.jpg', './assets/w_b5.jpg', './assets/w_g0.jpg', './assets/w_g1.jpg', './assets/w_g2.jpg', './assets/w_g3.jpg', './assets/w_g4.jpg', './assets/w_g5.jpg', './assets/w_i0.jpg', './assets/w_i1.jpg', './assets/w_i2.jpg', './assets/w_i3.jpg', './assets/w_i4.jpg', './assets/w_i5.jpg'];
 
 self.addEventListener('install', e => {
   e.waitUntil(

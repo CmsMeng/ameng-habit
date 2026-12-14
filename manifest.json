@@ -1,23 +1,41 @@
 {
+  "id": "./",
   "name": "每天浇浇水",
   "short_name": "每天浇浇水",
   "description": "每天浇浇水：每天完成 3 件小事，为成长树浇水，好习惯自己长。",
   "lang": "zh-CN",
-  "start_url": "./",
+  "dir": "ltr",
+  "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
   "orientation": "portrait",
   "background_color": "#efe0c2",
   "theme_color": "#efe0c2",
   "icons": [
     {
-      "src": "./icon-512.png",
+      "src": "./assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "./icon-512.png",
+      "src": "./assets/icon-maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "./assets/icon-maskable-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
