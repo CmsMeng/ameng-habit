@@ -3448,6 +3448,41 @@ body .challenge-card { animation-delay: 0.1s; }
   .praise-tab { min-width: 58px; font-size: 12px; }
 }
 
+/* ---- 夸奖宝典：原话页 ---- */
+.praise-origin-card {
+  background: #FFFCF6; border: 1px solid rgba(122, 88, 52, .12);
+  border-radius: 14px; padding: 12px 13px; margin-bottom: 12px;
+}
+.praise-origin-author { font-size: 12px; color: #9A8672; }
+.praise-origin-headline {
+  margin-top: 6px; font-size: 14px; line-height: 1.7; color: #4A3A2C; font-weight: 600;
+}
+.praise-origin-label {
+  font-size: 12px; color: #A18C77; margin: 0 0 8px 2px;
+}
+
+/* ---- 夸奖宝典：场合折叠 ---- */
+.praise-scene-title {
+  margin: 16px 0 8px; font-size: 13px; font-weight: 700; color: #6E5842;
+}
+.praise-scene {
+  border: 1px solid rgba(122, 88, 52, .12); border-radius: 12px;
+  background: #FFFCF6; margin-bottom: 8px; overflow: hidden;
+}
+.praise-scene > summary {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 11px 12px; cursor: pointer; list-style: none;
+  font-size: 13px; font-weight: 600; color: #6B5744;
+}
+.praise-scene > summary::-webkit-details-marker { display: none; }
+.praise-scene > summary::after {
+  content: '▾'; font-size: 11px; color: #A18C77; transition: transform .2s;
+}
+.praise-scene[open] > summary::after { transform: rotate(180deg); }
+.praise-scene-count { margin-left: auto; margin-right: 6px; font-size: 11px; font-weight: 400; color: #AD9883; }
+.praise-scene-body { padding: 0 10px 10px; display: flex; flex-direction: column; gap: 7px; }
+.praise-scene-body .praise-line { font-size: 13.5px; padding: 9px 10px; }
+
 </style>
 </head>
 <body class="tree-girl">
@@ -10101,15 +10136,50 @@ SUMMER-YXZ2-PG3Z  SUMMER-TZMY-HEXY  SUMMER-XNRS-46TA  SUMMER-TV8W-XBEM
 /* ==============================================
    夸奖宝典 — 家长手册里的可查话术库
    只给家长翻看，不参与树上弹窗与鼓励卡
+   - 原话标签：博主原版，一字不改
+   - 四个性格标签：基础句 + 按场合仿写句
    ============================================== */
 
-// 四条总则（从爆款视频那套“夸态度不夸答案”的方法里提炼）
+// 四条总则
 const PRAISE_PRINCIPLES = [
   '说具体动作，不用形容词——“你把积木按颜色排好了”胜过“你真棒”。',
   '夸过程不夸天赋——夸努力、方法、坚持，别夸“聪明”，他会为了保住聪明而不敢挑战。',
   '专挑“不想做还是做了”来夸——他会记住这份克制，比写对一题值钱。',
   '不用比较式夸奖——“比姐姐强”“全班第一”会把评价权交给外人，比不过就崩。'
 ];
+
+// 博主原版：原文照录，不改写
+const PRAISE_ORIGIN = {
+  author: '伦子妈妈（学渣逆袭）',
+  headline: '夸的是勇气和态度，不是只夸答案对不对',
+  lines: [
+    '你是细节小侦探',
+    '陷阱都能被你识破',
+    '不轻易放过每一个细节',
+    '你很会稳节奏',
+    '主打一个深思熟虑',
+    '你属于那种厚积薄发型选手',
+    '慢工出细活',
+    '定力也很强',
+    '辛苦了',
+    '你在克制不想做的心情了',
+    '这一点很难做到',
+    '蓄势待发',
+    '你这波属于低调出场',
+    '实力全部展现在……'
+  ],
+  note: '原话不分性格，谁都能直接用。后面四个标签是照她的句式、按性格和场合改写的版本，可以混着挑。'
+};
+
+// 场合分组（四个性格共用同一套场合名）
+const PRAISE_SCENE_NAMES = {
+  homework: { icon: '📝', name: '写作业时' },
+  training: { icon: '🏃', name: '练功、运动时' },
+  chore:    { icon: '🧹', name: '做家务、自己收拾时' },
+  people:   { icon: '🤝', name: '和小伙伴、家人相处时' },
+  fail:     { icon: '🌧', name: '输了、考砸了以后' },
+  delay:    { icon: '⏰', name: '磨蹭、不想开始时' }
+};
 
 const PRAISE_BOOK = {
   fire: {
@@ -10126,8 +10196,35 @@ const PRAISE_BOOK = {
       '赢了不飘，还回头拉人一把，这叫队长。',
       '你今天比昨天多扛了十分钟。',
       '这一分是你抢回来的，不是捡的。'
+    ],
+    scenes: [
+      { key: 'homework', lines: [
+        '这道题你追着它不放，够狠。',
+        '你自己掐了表，说十分钟干完，还真干完了。'
+      ]},
+      { key: 'training', lines: [
+        '你今天多做了两组，没人喊你。',
+        '摔那一下你爬起来就接着来。'
+      ]},
+      { key: 'chore', lines: [
+        '这袋垃圾你一口气提到楼下，没喊累。',
+        '你主动揽了最重的那件。'
+      ]},
+      { key: 'people', lines: [
+        '你带弟弟玩的时候，像个小队长。',
+        '你赢了还教对手，这叫带得动队。'
+      ]},
+      { key: 'fail', lines: [
+        '这次没进前三，你说明天再打一次。',
+        '你没找借口，直接说了哪儿差。'
+      ]},
+      { key: 'delay', lines: [
+        '你不想动，还是先站起来了，这一下最硬。',
+        '你跟自己较劲，赢了，我看见了。'
+      ]}
     ]
   },
+
   earth: {
     scene: '私下慢慢说，他最吃“你真的看见了”',
     how: '夸他的节奏、秩序和说到做到，别催“快点”。他最怕被拿去和别人比速度。',
@@ -10142,8 +10239,35 @@ const PRAISE_BOOK = {
       '你答应的事，今天真的做到了。',
       '变化来了没慌，按原计划走完。',
       '你写完还回头检查一遍，这叫靠谱。'
+    ],
+    scenes: [
+      { key: 'homework', lines: [
+        '你按顺序一道一道来，没跳。',
+        '草稿纸摊开，一步一步写清楚，这叫有条理。'
+      ]},
+      { key: 'training', lines: [
+        '你每天做同样的动作，一点没偷懒。',
+        '你动作不算快，但每一下都到位。'
+      ]},
+      { key: 'chore', lines: [
+        '你把碗按大小摞好，比我摆得整齐。',
+        '你记得垃圾哪天该倒，不用我催。'
+      ]},
+      { key: 'people', lines: [
+        '你等着轮到你，一次没插队。',
+        '你答应他的事，今天真的办了。'
+      ]},
+      { key: 'fail', lines: [
+        '这次没考好，你把错题抄了一遍。',
+        '你没慌，先看是哪儿漏了。'
+      ]},
+      { key: 'delay', lines: [
+        '你说了五分钟就五分钟，到点就坐下。',
+        '你先把书包收拾好才开始写，顺序很稳。'
+      ]}
     ]
   },
+
   air: {
     scene: '边玩边夸，一句就够，说长了他已经跑神',
     how: '夸他的点子和临场反应，但要把话落到“正事没耽误”。别夸“你真自由”，他会更散。',
@@ -10158,8 +10282,35 @@ const PRAISE_BOOK = {
       '你失败了三次，第四次还在笑。',
       '你把两件不挨着的事串一块了，这叫联想。',
       '你这波属于临场发挥，还没排练过。'
+    ],
+    scenes: [
+      { key: 'homework', lines: [
+        '你换了三种解法，挑了最省事那个。',
+        '你把题目画成图，一下就通了。'
+      ]},
+      { key: 'training', lines: [
+        '你自己发明了个练法，还挺管用。',
+        '你玩着玩着就把动作练会了。'
+      ]},
+      { key: 'chore', lines: [
+        '你把收拾变成比赛，速度还不慢。',
+        '你给每样东西找了个新位置，我找得着了。'
+      ]},
+      { key: 'people', lines: [
+        '你一开口，气氛就活了。',
+        '你能带着大家一起玩，还没冷落谁。'
+      ]},
+      { key: 'fail', lines: [
+        '输了你说下次换个打法，脑子转得快。',
+        '你错了三遍，第四遍换了思路。'
+      ]},
+      { key: 'delay', lines: [
+        '你先写了最爱那科，把劲头带起来了。',
+        '你给自己定了个怪规则，居然真管用。'
+      ]}
     ]
   },
+
   water: {
     scene: '悄悄说、轻声说，别在人多的场合',
     how: '夸他的善意、诚实和扛住情绪的那一下，别加感叹号，也别当众说，他会往回缩。',
@@ -10174,10 +10325,37 @@ const PRAISE_BOOK = {
       '你道歉的时候眼睛看着他，很真诚。',
       '你把自己的让给他，心很软，也很强。',
       '你听得出我累了，谢谢你。'
+    ],
+    scenes: [
+      { key: 'homework', lines: [
+        '你写错了没急着擦，先想了想。',
+        '你今天写得慢，但一笔一画都认真。'
+      ]},
+      { key: 'training', lines: [
+        '你有点怕，还是站上去做了。',
+        '你摔了没闹，先问我这样对不对。'
+      ]},
+      { key: 'chore', lines: [
+        '你默默把桌子擦了，没人让你做。',
+        '你记得奶奶爱吃软的，特意留了一份。'
+      ]},
+      { key: 'people', lines: [
+        '你看出他不想玩，主动换了个游戏。',
+        '被抢了玩具，你先说“我们轮流”。'
+      ]},
+      { key: 'fail', lines: [
+        '这次没考好，你说了句“我下次注意”。',
+        '你难过了一会儿，自己缓过来了。'
+      ]},
+      { key: 'delay', lines: [
+        '你不想写，还是把本子打开了。',
+        '你说“我怕写错”，然后还是写了。'
+      ]}
     ]
   }
 };
 
+const PRAISE_TABS = ['origin', 'fire', 'earth', 'air', 'water'];
 let _praiseKey = 'air';
 
 function openPraiseBook(styleKey) {
@@ -10193,13 +10371,32 @@ function closePraiseBook() {
   if (ov) ov.classList.add('hidden');
 }
 
+function praiseOriginHTML() {
+  const o = PRAISE_ORIGIN;
+  return '<div class="praise-origin-card">' +
+      '<div class="praise-origin-author">@' + escHTML(o.author) + '</div>' +
+      '<div class="praise-origin-headline">“' + escHTML(o.headline) + '”</div>' +
+    '</div>' +
+    '<div class="praise-origin-label">她原话 · 一字未改</div>' +
+    '<div class="praise-list">' +
+      o.lines.map((t, i) =>
+        '<div class="praise-line"><span class="praise-num">' + (i + 1) + '</span><span>' + escHTML(t) + '</span></div>'
+      ).join('') +
+    '</div>' +
+    '<div class="praise-foot">' + escHTML(o.note) + '</div>';
+}
+
 function renderPraiseBook(key) {
-  _praiseKey = PRAISE_BOOK[key] ? key : 'air';
+  _praiseKey = PRAISE_TABS.indexOf(key) >= 0 ? key : 'air';
   const tabs = $('#praise-tabs');
   const body = $('#praise-body');
   if (!tabs || !body) return;
 
-  tabs.innerHTML = STYLE_KEYS.map(k => {
+  tabs.innerHTML = PRAISE_TABS.map(k => {
+    if (k === 'origin') {
+      return '<button class="praise-tab' + (k === _praiseKey ? ' active' : '') + '" data-ptab="origin">' +
+        '<span class="praise-tab-icon">💬</span><span>原话</span></button>';
+    }
     const p = STYLE_PROFILES[k];
     return '<button class="praise-tab' + (k === _praiseKey ? ' active' : '') + '" data-ptab="' + k + '">' +
       '<span class="praise-tab-icon">' + p.icon + '</span><span>' + p.short + '</span></button>';
@@ -10207,6 +10404,12 @@ function renderPraiseBook(key) {
   tabs.querySelectorAll('[data-ptab]').forEach(el => {
     el.onclick = () => renderPraiseBook(el.dataset.ptab);
   });
+
+  if (_praiseKey === 'origin') {
+    body.innerHTML = praiseOriginHTML();
+    body.scrollTop = 0;
+    return;
+  }
 
   const prof = STYLE_PROFILES[_praiseKey];
   const bk = PRAISE_BOOK[_praiseKey];
@@ -10237,10 +10440,21 @@ function renderPraiseBook(key) {
     ).join('') +
     '</div>';
 
+  const scenes = '<div class="praise-scene-title">换个场合，照样能夸</div>' +
+    bk.scenes.map(sc => {
+      const meta = PRAISE_SCENE_NAMES[sc.key] || { icon: '·', name: '其他场合' };
+      return '<details class="praise-scene">' +
+        '<summary><span>' + meta.icon + ' ' + escHTML(meta.name) + '</span>' +
+          '<span class="praise-scene-count">' + sc.lines.length + ' 句</span></summary>' +
+        '<div class="praise-scene-body">' +
+          sc.lines.map(t => '<div class="praise-line">' + escHTML(t) + '</div>').join('') +
+        '</div></details>';
+    }).join('');
+
   const avoid = '<div class="praise-avoid"><b>这一类，尽量别说：</b>' +
     prof.avoid.map(t => escHTML(t)).join('、') + '</div>';
 
-  body.innerHTML = principles + head + usage + list + avoid +
+  body.innerHTML = principles + head + usage + list + scenes + avoid +
     '<div class="praise-foot">用法建议：一次只用一句，说完就过去，别追问“听懂了吗”。同一句 15 天内不重复，孩子对复读机式表扬脱敏很快。</div>';
 
   body.scrollTop = 0;
