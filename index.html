@@ -3323,6 +3323,131 @@ body .challenge-card { animation-delay: 0.1s; }
 }
 
 
+/* ============================================================
+   夸奖宝典（家长手册叠加页）
+   —— 纸卡风：奶油底、纸边、圆角堆叠
+   ============================================================ */
+.praise-overlay {
+  position: fixed; inset: 0; z-index: 1700;
+  background: rgba(48, 36, 24, .42);
+  display: flex; align-items: flex-end; justify-content: center;
+  -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px);
+}
+.praise-overlay.hidden { display: none; }
+
+.praise-book {
+  width: 100%; max-width: 540px; height: 92vh;
+  background: #FDF8EF;
+  border-radius: 20px 20px 0 0;
+  box-shadow: 0 -10px 34px rgba(62, 42, 22, .20), inset 0 1px 0 #FFFDF8;
+  display: flex; flex-direction: column; overflow: hidden;
+  border-top: 1px solid rgba(122, 88, 52, .14);
+}
+
+.praise-head {
+  display: flex; align-items: flex-start; justify-content: space-between;
+  gap: 10px; padding: 16px 18px 10px;
+  background: linear-gradient(180deg, #FBF3E4, #FDF8EF);
+  border-bottom: 1px solid rgba(122, 88, 52, .10);
+}
+.praise-title { font-size: 19px; font-weight: 700; color: #4A3A2C; letter-spacing: .5px; }
+.praise-sub { margin-top: 3px; font-size: 12px; color: #9A8672; }
+.praise-close {
+  flex: 0 0 auto; width: 30px; height: 30px; border-radius: 50%;
+  border: 1px solid rgba(122, 88, 52, .18); background: #FFFCF5;
+  color: #8A7258; font-size: 14px; line-height: 1; cursor: pointer;
+}
+.praise-close:active { transform: scale(.94); }
+
+.praise-tabs {
+  display: flex; gap: 6px; padding: 10px 14px 4px;
+  overflow-x: auto; background: #FDF8EF;
+}
+.praise-tab {
+  flex: 1 0 auto; min-width: 68px;
+  display: flex; align-items: center; justify-content: center; gap: 4px;
+  padding: 8px 10px; border-radius: 12px;
+  border: 1px solid rgba(122, 88, 52, .16); background: #FFFCF6;
+  color: #7C6753; font-size: 13px; cursor: pointer;
+  transition: background .18s, border-color .18s, transform .18s;
+}
+.praise-tab-icon { font-size: 14px; }
+.praise-tab.active {
+  background: #F3E3C8; border-color: #D9BE93; color: #4A3A2C; font-weight: 600;
+  box-shadow: 0 2px 6px rgba(122, 88, 52, .12);
+}
+
+.praise-body {
+  flex: 1 1 auto; overflow-y: auto; -webkit-overflow-scrolling: touch;
+  padding: 12px 16px 28px;
+}
+
+.praise-intro {
+  background: #FFFCF6; border: 1px solid rgba(122, 88, 52, .12);
+  border-radius: 14px; padding: 12px 13px; margin-bottom: 14px;
+}
+.praise-intro-title { font-size: 13px; font-weight: 700; color: #6E5842; margin-bottom: 8px; }
+.praise-principle {
+  display: flex; gap: 8px; font-size: 12.5px; line-height: 1.72;
+  color: #6B5744; margin-bottom: 7px;
+}
+.praise-principle:last-child { margin-bottom: 0; }
+
+.praise-num {
+  flex: 0 0 auto; width: 18px; height: 18px; margin-top: 2px;
+  display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 50%; background: #EFE0C2; color: #7A6248;
+  font-size: 11px; font-weight: 700;
+}
+
+.praise-style-head {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 12px; margin-bottom: 10px;
+  background: #FFFCF6; border: 1px solid rgba(122, 88, 52, .12);
+  border-radius: 14px;
+}
+.praise-style-icon {
+  width: 38px; height: 38px; border-radius: 12px; background: #F3E3C8;
+  display: flex; align-items: center; justify-content: center; font-size: 20px;
+}
+.praise-style-name { font-size: 15px; font-weight: 700; color: #4A3A2C; }
+.praise-style-tag { margin-top: 2px; font-size: 12px; color: #9A8672; }
+
+.praise-usage {
+  font-size: 12.5px; line-height: 1.8; color: #6B5744;
+  background: rgba(124, 155, 110, .10);
+  border-left: 3px solid rgba(124, 155, 110, .55);
+  border-radius: 0 10px 10px 0;
+  padding: 9px 12px; margin-bottom: 12px;
+}
+.praise-usage b { color: #55673F; }
+
+.praise-list { display: flex; flex-direction: column; gap: 8px; }
+.praise-line {
+  display: flex; gap: 9px;
+  padding: 11px 12px; border-radius: 12px;
+  background: #FFFDF8; border: 1px solid rgba(122, 88, 52, .10);
+  font-size: 14px; line-height: 1.62; color: #4A3A2C;
+  box-shadow: 0 1px 2px rgba(122, 88, 52, .05);
+}
+
+.praise-avoid {
+  margin-top: 14px; padding: 11px 12px; border-radius: 12px;
+  background: rgba(192, 57, 43, .06);
+  border: 1px dashed rgba(192, 57, 43, .28);
+  font-size: 12.5px; line-height: 1.75; color: #A4423A;
+}
+.praise-avoid b { color: #8E332C; }
+
+.praise-foot {
+  margin-top: 14px; font-size: 11.5px; line-height: 1.8; color: #A18C77;
+}
+
+@media (max-width: 360px) {
+  .praise-book { height: 94vh; }
+  .praise-tab { min-width: 58px; font-size: 12px; }
+}
+
 </style>
 </head>
 <body class="tree-girl">
@@ -3580,6 +3705,7 @@ body .challenge-card { animation-delay: 0.1s; }
         <button class="menu-item" data-panel="challenge">🏆 本周挑战设置</button>
         <button class="menu-item" data-panel="talent">🎵 特长任务设置</button>
         <button class="menu-item" data-panel="style">🌿 成长风格与鼓励</button>
+        <button class="menu-item" data-panel="praise">📖 夸奖宝典（按性格挑话）</button>
         <button class="menu-item" data-panel="tree">🌳 成长树设置</button>
         <button class="menu-item" data-panel="awards">🎁 奖项设置</button>
         <button class="menu-item hidden" data-panel="postmax" id="menu-postmax">🌳 满级奖项设置</button>
@@ -3589,6 +3715,21 @@ body .challenge-card { animation-delay: 0.1s; }
 
       <!-- 设置详情面板（动态渲染） -->
       <div class="parent-detail hidden" id="parent-detail"></div>
+    </div>
+  </div>
+
+  <!-- ====== 夸奖宝典（家长手册，只给家长看） ====== -->
+  <div class="praise-overlay hidden" id="praise-overlay">
+    <div class="praise-book">
+      <div class="praise-head">
+        <div class="praise-head-text">
+          <div class="praise-title">夸奖宝典</div>
+          <div class="praise-sub">夸的是勇气和态度，不是答案对不对</div>
+        </div>
+        <button class="praise-close" id="praise-close" aria-label="关闭">✕</button>
+      </div>
+      <div class="praise-tabs" id="praise-tabs"></div>
+      <div class="praise-body" id="praise-body"></div>
     </div>
   </div>
 
@@ -7478,6 +7619,12 @@ $('#btn-parent-entry').addEventListener('click', () => AppState.switchTo('parent
 // ----- 菜单项 → 详情面板 -----
 $$('.menu-item').forEach(item => {
   item.addEventListener('click', () => {
+    // 夸奖宝典是整屏手册，不走详情面板
+    if (item.dataset.panel === 'praise') {
+      if (typeof openPraiseBook === 'function') openPraiseBook();
+      resetParentAutoExit();
+      return;
+    }
     openParentDetail(item.dataset.panel);
     resetParentAutoExit();
   });
@@ -9948,6 +10095,167 @@ SUMMER-YXZ2-PG3Z  SUMMER-TZMY-HEXY  SUMMER-XNRS-46TA  SUMMER-TV8W-XBEM
   else bindPaperTap();
   setTimeout(bindPaperTap, 800);
   setTimeout(bindPaperTap, 2500);
+})();
+</script>
+  <script>
+/* ==============================================
+   夸奖宝典 — 家长手册里的可查话术库
+   只给家长翻看，不参与树上弹窗与鼓励卡
+   ============================================== */
+
+// 四条总则（从爆款视频那套“夸态度不夸答案”的方法里提炼）
+const PRAISE_PRINCIPLES = [
+  '说具体动作，不用形容词——“你把积木按颜色排好了”胜过“你真棒”。',
+  '夸过程不夸天赋——夸努力、方法、坚持，别夸“聪明”，他会为了保住聪明而不敢挑战。',
+  '专挑“不想做还是做了”来夸——他会记住这份克制，比写对一题值钱。',
+  '不用比较式夸奖——“比姐姐强”“全班第一”会把评价权交给外人，比不过就崩。'
+];
+
+const PRAISE_BOOK = {
+  fire: {
+    scene: '当众夸最管用，人越多越来劲',
+    how: '夸他“加了什么码”“扛住了什么”，别夸“最厉害”。只夸赢，他会只在赢的时候肯努力。',
+    lines: [
+      '你这波属于硬刚型选手，题越难你越来劲。',
+      '别人到这儿就撤了，你还在场上。',
+      '你输了一局没摔笔，直接进加时。',
+      '这道题是被你磨下来的，不是它让着你。',
+      '你敢第一个上，这叫胆量。',
+      '你自己给自己加码，没人逼你。',
+      '你卡住的时候没喊救命，先自己拆。',
+      '赢了不飘，还回头拉人一把，这叫队长。',
+      '你今天比昨天多扛了十分钟。',
+      '这一分是你抢回来的，不是捡的。'
+    ]
+  },
+  earth: {
+    scene: '私下慢慢说，他最吃“你真的看见了”',
+    how: '夸他的节奏、秩序和说到做到，别催“快点”。他最怕被拿去和别人比速度。',
+    lines: [
+      '你是细节小侦探，一个陷阱都没漏。',
+      '主打一个深思熟虑，笔没动脑子先动了。',
+      '慢工出细活，你这字比上次齐多了。',
+      '你很会稳节奏，别人急你不急。',
+      '你属于厚积薄发型选手，前面慢是攒着劲。',
+      '定力这块你赢了，坐了四十分钟没起身。',
+      '东西都归位了，这习惯比分数值钱。',
+      '你答应的事，今天真的做到了。',
+      '变化来了没慌，按原计划走完。',
+      '你写完还回头检查一遍，这叫靠谱。'
+    ]
+  },
+  air: {
+    scene: '边玩边夸，一句就够，说长了他已经跑神',
+    how: '夸他的点子和临场反应，但要把话落到“正事没耽误”。别夸“你真自由”，他会更散。',
+    lines: [
+      '这题的陷阱都被你识破，出题人该改行了。',
+      '你这思路是斜着进来的，但通了。',
+      '你脑子里像有个游乐场，还知道出口在哪。',
+      '你没问能不能，先动手试了，这叫行动力。',
+      '你换了个花样，正事一点没耽误。',
+      '你这个问题把我问住了，我得想想。',
+      '你玩得野，收的时候也利索。',
+      '你失败了三次，第四次还在笑。',
+      '你把两件不挨着的事串一块了，这叫联想。',
+      '你这波属于临场发挥，还没排练过。'
+    ]
+  },
+  water: {
+    scene: '悄悄说、轻声说，别在人多的场合',
+    how: '夸他的善意、诚实和扛住情绪的那一下，别加感叹号，也别当众说，他会往回缩。',
+    lines: [
+      '你不想写，还是坐下来写了，这叫克制。',
+      '这一点很难做到，你做到了。',
+      '你今天说了实话，这需要胆子。',
+      '你难过的时候，还愿意跟我讲。',
+      '你哭完自己回来接着做，这叫韧性。',
+      '你看出他不高兴，还去陪他。',
+      '你被说了没顶嘴，先把事做完。',
+      '你道歉的时候眼睛看着他，很真诚。',
+      '你把自己的让给他，心很软，也很强。',
+      '你听得出我累了，谢谢你。'
+    ]
+  }
+};
+
+let _praiseKey = 'air';
+
+function openPraiseBook(styleKey) {
+  const ov = $('#praise-overlay');
+  if (!ov) return;
+  ov.classList.remove('hidden');
+  const s = styleKey || (typeof Storage !== 'undefined' ? Storage.get('childStyle') : null) || 'air';
+  renderPraiseBook(PRAISE_BOOK[s] ? s : 'air');
+}
+
+function closePraiseBook() {
+  const ov = $('#praise-overlay');
+  if (ov) ov.classList.add('hidden');
+}
+
+function renderPraiseBook(key) {
+  _praiseKey = PRAISE_BOOK[key] ? key : 'air';
+  const tabs = $('#praise-tabs');
+  const body = $('#praise-body');
+  if (!tabs || !body) return;
+
+  tabs.innerHTML = STYLE_KEYS.map(k => {
+    const p = STYLE_PROFILES[k];
+    return '<button class="praise-tab' + (k === _praiseKey ? ' active' : '') + '" data-ptab="' + k + '">' +
+      '<span class="praise-tab-icon">' + p.icon + '</span><span>' + p.short + '</span></button>';
+  }).join('');
+  tabs.querySelectorAll('[data-ptab]').forEach(el => {
+    el.onclick = () => renderPraiseBook(el.dataset.ptab);
+  });
+
+  const prof = STYLE_PROFILES[_praiseKey];
+  const bk = PRAISE_BOOK[_praiseKey];
+
+  const principles = '<div class="praise-intro">' +
+    '<div class="praise-intro-title">先记住这四条</div>' +
+    PRAISE_PRINCIPLES.map((t, i) =>
+      '<div class="praise-principle"><span class="praise-num">' + (i + 1) + '</span><span>' + escHTML(t) + '</span></div>'
+    ).join('') +
+    '</div>';
+
+  const head = '<div class="praise-style-head">' +
+    '<div class="praise-style-icon">' + prof.icon + '</div>' +
+    '<div>' +
+      '<div class="praise-style-name">' + escHTML(prof.name) + '</div>' +
+      '<div class="praise-style-tag">' + escHTML(prof.tagline) + '</div>' +
+    '</div>' +
+    '</div>';
+
+  const usage = '<div class="praise-usage">' +
+    '<div><b>什么时候说：</b>' + escHTML(bk.scene) + '</div>' +
+    '<div><b>怎么说：</b>' + escHTML(bk.how) + '</div>' +
+    '</div>';
+
+  const list = '<div class="praise-list">' +
+    bk.lines.map((t, i) =>
+      '<div class="praise-line"><span class="praise-num">' + (i + 1) + '</span><span>' + escHTML(t) + '</span></div>'
+    ).join('') +
+    '</div>';
+
+  const avoid = '<div class="praise-avoid"><b>这一类，尽量别说：</b>' +
+    prof.avoid.map(t => escHTML(t)).join('、') + '</div>';
+
+  body.innerHTML = principles + head + usage + list + avoid +
+    '<div class="praise-foot">用法建议：一次只用一句，说完就过去，别追问“听懂了吗”。同一句 15 天内不重复，孩子对复读机式表扬脱敏很快。</div>';
+
+  body.scrollTop = 0;
+}
+
+// 关闭：按钮 / 点空白 / Esc
+(function bindPraiseBook() {
+  const ov = document.getElementById('praise-overlay');
+  if (!ov) return;
+  const btn = document.getElementById('praise-close');
+  if (btn) btn.onclick = closePraiseBook;
+  ov.addEventListener('click', (e) => { if (e.target === ov) closePraiseBook(); });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !ov.classList.contains('hidden')) closePraiseBook();
+  });
 })();
 </script>
 </body>
