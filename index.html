@@ -3448,19 +3448,6 @@ body .challenge-card { animation-delay: 0.1s; }
   .praise-tab { min-width: 58px; font-size: 12px; }
 }
 
-/* ---- 夸奖宝典：原话页 ---- */
-.praise-origin-card {
-  background: #FFFCF6; border: 1px solid rgba(122, 88, 52, .12);
-  border-radius: 14px; padding: 12px 13px; margin-bottom: 12px;
-}
-.praise-origin-author { font-size: 12px; color: #9A8672; }
-.praise-origin-headline {
-  margin-top: 6px; font-size: 14px; line-height: 1.7; color: #4A3A2C; font-weight: 600;
-}
-.praise-origin-label {
-  font-size: 12px; color: #A18C77; margin: 0 0 8px 2px;
-}
-
 /* ---- 夸奖宝典：场合折叠 ---- */
 .praise-scene-title {
   margin: 16px 0 8px; font-size: 13px; font-weight: 700; color: #6E5842;
@@ -10136,7 +10123,6 @@ SUMMER-YXZ2-PG3Z  SUMMER-TZMY-HEXY  SUMMER-XNRS-46TA  SUMMER-TV8W-XBEM
 /* ==============================================
    夸奖宝典 — 家长手册里的可查话术库
    只给家长翻看，不参与树上弹窗与鼓励卡
-   - 原话标签：博主原版，一字不改
    - 四个性格标签：基础句 + 按场合仿写句
    ============================================== */
 
@@ -10147,29 +10133,6 @@ const PRAISE_PRINCIPLES = [
   '专挑“不想做还是做了”来夸——他会记住这份克制，比写对一题值钱。',
   '不用比较式夸奖——“比姐姐强”“全班第一”会把评价权交给外人，比不过就崩。'
 ];
-
-// 博主原版：原文照录，不改写
-const PRAISE_ORIGIN = {
-  author: '伦子妈妈（学渣逆袭）',
-  headline: '夸的是勇气和态度，不是只夸答案对不对',
-  lines: [
-    '你是细节小侦探',
-    '陷阱都能被你识破',
-    '不轻易放过每一个细节',
-    '你很会稳节奏',
-    '主打一个深思熟虑',
-    '你属于那种厚积薄发型选手',
-    '慢工出细活',
-    '定力也很强',
-    '辛苦了',
-    '你在克制不想做的心情了',
-    '这一点很难做到',
-    '蓄势待发',
-    '你这波属于低调出场',
-    '实力全部展现在……'
-  ],
-  note: '原话不分性格，谁都能直接用。后面四个标签是照她的句式、按性格和场合改写的版本，可以混着挑。'
-};
 
 // 场合分组（四个性格共用同一套场合名）
 const PRAISE_SCENE_NAMES = {
@@ -10355,7 +10318,7 @@ const PRAISE_BOOK = {
   }
 };
 
-const PRAISE_TABS = ['origin', 'fire', 'earth', 'air', 'water'];
+const PRAISE_TABS = ['fire', 'earth', 'air', 'water'];
 let _praiseKey = 'air';
 
 function openPraiseBook(styleKey) {
@@ -10371,21 +10334,6 @@ function closePraiseBook() {
   if (ov) ov.classList.add('hidden');
 }
 
-function praiseOriginHTML() {
-  const o = PRAISE_ORIGIN;
-  return '<div class="praise-origin-card">' +
-      '<div class="praise-origin-author">@' + escHTML(o.author) + '</div>' +
-      '<div class="praise-origin-headline">“' + escHTML(o.headline) + '”</div>' +
-    '</div>' +
-    '<div class="praise-origin-label">她原话 · 一字未改</div>' +
-    '<div class="praise-list">' +
-      o.lines.map((t, i) =>
-        '<div class="praise-line"><span class="praise-num">' + (i + 1) + '</span><span>' + escHTML(t) + '</span></div>'
-      ).join('') +
-    '</div>' +
-    '<div class="praise-foot">' + escHTML(o.note) + '</div>';
-}
-
 function renderPraiseBook(key) {
   _praiseKey = PRAISE_TABS.indexOf(key) >= 0 ? key : 'air';
   const tabs = $('#praise-tabs');
@@ -10393,10 +10341,6 @@ function renderPraiseBook(key) {
   if (!tabs || !body) return;
 
   tabs.innerHTML = PRAISE_TABS.map(k => {
-    if (k === 'origin') {
-      return '<button class="praise-tab' + (k === _praiseKey ? ' active' : '') + '" data-ptab="origin">' +
-        '<span class="praise-tab-icon">💬</span><span>原话</span></button>';
-    }
     const p = STYLE_PROFILES[k];
     return '<button class="praise-tab' + (k === _praiseKey ? ' active' : '') + '" data-ptab="' + k + '">' +
       '<span class="praise-tab-icon">' + p.icon + '</span><span>' + p.short + '</span></button>';
@@ -10405,11 +10349,6 @@ function renderPraiseBook(key) {
     el.onclick = () => renderPraiseBook(el.dataset.ptab);
   });
 
-  if (_praiseKey === 'origin') {
-    body.innerHTML = praiseOriginHTML();
-    body.scrollTop = 0;
-    return;
-  }
 
   const prof = STYLE_PROFILES[_praiseKey];
   const bk = PRAISE_BOOK[_praiseKey];
